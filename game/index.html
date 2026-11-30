@@ -344,6 +344,29 @@
     background: var(--bg); border: 1px dashed var(--divider); border-radius: 10px;
     padding: 8px; -webkit-user-select: all; user-select: all;
   }
+  .card.coupon-card { padding-top: 18px; }
+  .coupon-card h2 { font-size: 19px; margin-bottom: 4px; }
+  .coupon-card .coupon { margin: 10px 0 8px; }
+  .coupon-card .c-top { padding: 10px 12px 8px; }
+  .coupon-card .c-amt { font-size: 40px; }
+  .coupon-card .c-bottom { padding: 10px 12px 12px; }
+  .coupon-card .nudge { margin-bottom: 8px; padding: 8px 12px; }
+  .coupon-card .best { margin-bottom: 10px; }
+  .tiers { display: flex; gap: 6px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+  .tiers span { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--divider); color: var(--muted); }
+  .tiers span.done { color: var(--text); }
+  .tiers span.on { color: var(--bg); background: var(--c, var(--mood)); border-color: transparent; font-weight: 700; }
+  /* 등급별 쿠폰 모양 */
+  .coupon.tier-shake { box-shadow: 0 0 34px color-mix(in srgb, var(--c) 55%, transparent); }
+  .coupon.tier-shake .c-top { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 65%, transparent), color-mix(in srgb, var(--accent) 25%, transparent)); }
+  .coupon.tier-master { border: 2px solid #ead48a; box-shadow: 0 0 40px rgba(234, 212, 138, .55); }
+  .coupon.tier-master .c-top {
+    background: linear-gradient(120deg, rgba(234,212,138,.55), color-mix(in srgb, var(--c) 45%, transparent), rgba(234,212,138,.35));
+    background-size: 200% 100%;
+    animation: shine 2.4s linear infinite;
+  }
+  .coupon.tier-master .c-amt { color: #ead48a; text-shadow: 0 0 12px rgba(234,212,138,.6); }
+  @keyframes shine { to { background-position: -200% 0; } }
   button.copy {
     font: inherit; font-size: 13px; font-weight: 600; margin-top: 8px;
     background: transparent; color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 6px 14px;
@@ -412,8 +435,16 @@
   const GAME_TIME = 30;
   const HOLES = 9;
   const FULL_GLASS = 20;  // 이 점수면 잔이 가득 참
-  const COUPON_SCORE = 20; // 이 점수 이상이면 쿠폰
-  const COUPON_AMT = 2000;
+  // 점수 구간별 가상 쿠폰 (20점 1,000원부터 10점마다 1,000원씩 더)
+  const TIERS = [
+    { min: 20, amt: 1000, name: 'SIP',    title: '한 모금 쿠폰',     emoji: '🥂' },
+    { min: 30, amt: 2000, name: 'SHAKE',  title: '셰이커 쿠폰',      emoji: '🍸' },
+    { min: 40, amt: 3000, name: 'MASTER', title: '마스터 바텐더 쿠폰', emoji: '🏆' }
+  ];
+  const COUPON_SCORE = TIERS[0].min;
+  const tierOf = s => TIERS.filter(t => s >= t.min).pop() || null;
+  const nextTier = s => TIERS.find(t => s < t.min) || null;
+  const won = n => n.toLocaleString('ko-KR');
 
   // ── MOOD COCKTAIL 무드 목록 (브랜드 사이트 데이터 기준) ──
   const MOODS = [
@@ -710,6 +741,7 @@
 
   // 20점 미만: 일반 결과
   function showResult(isNew, best) {
+    card.classList.remove('coupon-card');
     card.innerHTML = `
       <div class="brand">오늘의 무드 칵테일</div>
       <div class="result-mood" style="color:${mood.color}">${mood.name}</div>
@@ -722,7 +754,7 @@
         ${mood.desc}
       </div>
       <div class="best">${bestLine(isNew, best)}</div>
-      <div class="nudge">🎟️ <b>${COUPON_SCORE}점</b> 이상이면 <b>${mood.name}</b> 2,000원 쿠폰! <br>앞으로 <b>${COUPON_SCORE - score}점</b> 남았어요</div>
+      <div class="nudge">🎟️ <b>${COUPON_SCORE}점</b> 이상이면 <b>${mood.name}</b> ${won(TIERS[0].amt)}원 쿠폰! <br>앞으로 <b>${COUPON_SCORE - score}점</b> 남았어요</div>
       <div class="btns">
         <button class="primary" id="again">다시 하기</button>
         <button class="secondary" id="other">다른 무드 고르기</button>
@@ -732,17 +764,22 @@
 
   // 20점 이상: 선택한 칵테일 쿠폰
   function showCoupon(isNew, best) {
-    const code = 'MOOD-' + mood.name.slice(0, 4) + '-' +
-      Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + COUPON_AMT;
+    const tier = tierOf(score), next = nextTier(score);
+    card.classList.add('coupon-card');
+    const code = 'MOOD-' + tier.name + '-' +
+      Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + tier.amt;
     card.innerHTML = `
-      <div class="brand">MISSION CLEAR</div>
-      <h2>🎉 쿠폰이 도착했어요!</h2>
-      <p>${mood.name} 칵테일을 <b style="color:${mood.color}">${score}점</b>으로 완성했어요<br>최고 콤보 ${maxCombo}</p>
-      <div class="coupon" style="--c:${mood.color}">
+      <div class="brand">MISSION CLEAR · ${tier.min}점 달성</div>
+      <h2>${tier.emoji} ${tier.title}이 도착했어요!</h2>
+      <p>${mood.name} <b style="color:${mood.color}">${score}점</b> 완성 · 최고 콤보 ${maxCombo}</p>
+      <div class="tiers">
+        ${TIERS.map(t => `<span class="${t === tier ? 'on' : score >= t.min ? 'done' : ''}">${t.min}점 · ${won(t.amt)}원</span>`).join('')}
+      </div>
+      <div class="coupon tier-${tier.name.toLowerCase()}" style="--c:${mood.color}">
         <div class="c-top">
-          <div class="c-brand">MOOD COCKTAIL</div>
-          <div class="c-amt">2,000<small>원</small></div>
-          <div class="c-what">할인 쿠폰</div>
+          <div class="c-brand">MOOD COCKTAIL · ${tier.name}</div>
+          <div class="c-amt">${won(tier.amt)}<small>원</small></div>
+          <div class="c-what">가상 할인 쿠폰</div>
         </div>
         <div class="c-cut"></div>
         <div class="c-bottom">
@@ -752,6 +789,8 @@
           <button class="copy" id="copy">쿠폰 코드 복사</button>
         </div>
       </div>
+      ${next ? `<div class="nudge">${next.emoji} <b>${next.min - score}점</b> 더 모으면 <b>${won(next.amt)}원</b> ${next.title}!</div>`
+             : `<div class="nudge">🏆 최고 등급 쿠폰이에요!</div>`}
       <div class="best">${bestLine(isNew, best)}</div>
       <div class="btns">
         <button class="primary" id="again">다시 하기</button>
@@ -775,6 +814,7 @@
   }
 
   function showPicker() {
+    card.classList.remove('coupon-card');
     let sel = mood;
     const pb = phoneBest();
     card.innerHTML = `
@@ -795,7 +835,7 @@
         다른 재료를 넣으면 <b>−3</b> (0점 아래로는 안 내려가요) · 시간은 <b>30초</b><br>
         🔥 <b>연속 3번</b> 맞히면 그다음부터 <b>+2</b>씩<br>
         빈 잔이나 다른 재료를 누르면 콤보가 끊겨요<br>
-        🎟️ <b>20점 이상</b>이면 그 무드 <b>2,000원 쿠폰</b>!
+        🎟️ 가상 쿠폰: <b>20점</b> 1,000원 · <b>30점</b> 2,000원 · <b>40점</b> 3,000원
       </div>
       <div class="btns">
         <button class="primary" id="go">${sel.name} 만들기 시작</button>
