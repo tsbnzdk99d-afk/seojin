@@ -352,6 +352,15 @@
   .coupon-card .c-bottom { padding: 10px 12px 12px; }
   .coupon-card .nudge { margin-bottom: 8px; padding: 8px 12px; }
   .coupon-card .best { margin-bottom: 10px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row2 > * { font-size: 15px !important; padding: 12px 0 !important; }
+  a.home-link {
+    display: block; text-decoration: none; text-align: center;
+    font-size: 15px; font-weight: 700; padding: 12px 0; border-radius: 14px;
+    color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  a.home-link:active { transform: scale(.98); }
   .tiers { display: flex; gap: 6px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
   .tiers span { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--divider); color: var(--muted); }
   .tiers span.done { color: var(--text); }
@@ -441,6 +450,7 @@
     { min: 30, amt: 2000, name: 'SHAKE',  title: '셰이커 쿠폰',      emoji: '🍸' },
     { min: 40, amt: 3000, name: 'MASTER', title: '마스터 바텐더 쿠폰', emoji: '🏆' }
   ];
+  const HOME_URL = 'https://tsbnzdk99d-afk.github.io/seojin/';  // 결과 화면 '홈페이지 가기' 주소
   const COUPON_SCORE = TIERS[0].min;
   const tierOf = s => TIERS.filter(t => s >= t.min).pop() || null;
   const nextTier = s => TIERS.find(t => s < t.min) || null;
@@ -757,7 +767,10 @@
       <div class="nudge">🎟️ <b>${COUPON_SCORE}점</b> 이상이면 <b>${mood.name}</b> ${won(TIERS[0].amt)}원 쿠폰! <br>앞으로 <b>${COUPON_SCORE - score}점</b> 남았어요</div>
       <div class="btns">
         <button class="primary" id="again">다시 하기</button>
-        <button class="secondary" id="other">다른 무드 고르기</button>
+        <div class="row2">
+          <button class="secondary" id="other">다른 무드 고르기</button>
+          <a class="home-link" href="${HOME_URL}">🍸 홈페이지 가기</a>
+        </div>
       </div>`;
     bindButtons();
   }
@@ -794,7 +807,10 @@
       <div class="best">${bestLine(isNew, best)}</div>
       <div class="btns">
         <button class="primary" id="again">다시 하기</button>
-        <button class="secondary" id="other">다른 무드 고르기</button>
+        <div class="row2">
+          <button class="secondary" id="other">다른 무드 고르기</button>
+          <a class="home-link" href="${HOME_URL}">🍸 홈페이지 가기</a>
+        </div>
       </div>`;
     $('copy').addEventListener('click', async () => {
       const btn = $('copy');
