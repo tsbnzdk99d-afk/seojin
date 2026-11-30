@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#161826">
+<title>MOOD SHAKER · 오늘의 무드를 잡아라</title>
+<style>
+  :root {
+    --bg: #161826;
+    --surface: #232532;
+    --section: #262a60;
+    --glow: #353b80;
+    --accent: #9184d9;
+    --text: #e9e9ed;
+    --muted: color-mix(in srgb, #e9e9ed 60%, transparent);
+    --divider: color-mix(in srgb, #e9e9ed 16%, transparent);
+    --bad: #ff6b6b;
+    --mood: #9184d9;           /* 게임 중 선택한 무드 색으로 바뀜 */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  body {
+    font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--mood) 22%, transparent), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    transition: background .6s;
+  }
+  .wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+  header { text-align: center; margin-bottom: 10px; }
+  .brand { font-size: 13px; letter-spacing: .28em; font-weight: 600; color: var(--muted); }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: .06em; margin-top: 2px; }
+  h1 span { color: var(--accent); }
+
+  /* 점수 · 시간 */
+  .hud { display: flex; gap: 10px; margin-bottom: 8px; }
+  .box {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .box .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .box .value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #score { color: var(--mood); }
+  #time.low { color: var(--bad); animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.12); } }
+
+  .timebar { height: 6px; background: var(--surface); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+  .timebar > div { height: 100%; background: var(--mood); transform-origin: left; }
+
+  /* 레시피 카드 */
+  .recipe {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: color-mix(in srgb, var(--mood) 12%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--mood) 45%, transparent);
+    border-radius: 16px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .recipe .info { flex: 1; min-width: 0; }
+  .recipe .mname { font-size: 17px; font-weight: 700; letter-spacing: .08em; }
+  .recipe .mname small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+  .recipe .hint { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--mood) 60%, transparent);
+    white-space: nowrap;
+  }
+  .glass { width: 46px; height: 64px; flex: 0 0 auto; }
+  .glass svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* 보드 */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 12px;
+    width: 100%;
+    margin: auto;
+  }
+  .board.shake { animation: shake .3s; }
+  @keyframes shake {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+  .hole {
+    position: relative;
+    aspect-ratio: 1 / 1.05;
+    overflow: hidden;
+    touch-action: none;
+    border-radius: 0 0 40% 40%;
+  }
+  /* 잔 입구 (뒤쪽) */
+  .hole::before {
+    content: "";
+    position: absolute;
+    left: 4%; right: 4%; bottom: 10%;
+    height: 26%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, #0c0d16 0%, #1b1d33 70%, var(--glow) 100%);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 25%, transparent);
+    z-index: 1;
+  }
+  /* 잔 입구 (앞쪽 테두리 — 재료를 가림) */
+  .hole::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 23%;
+    background: var(--bg);
+    border-top: 3px solid color-mix(in srgb, var(--accent) 70%, #fff);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    z-index: 3;
+  }
+  .item {
+    position: absolute;
+    left: 10%; right: 10%;
+    bottom: 16%;
+    height: 72%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    transform: translateY(110%);
+    transition: transform .13s ease-out;
+    pointer-events: none;
+  }
+  .hole.up .item { transform: translateY(0); }
+  .hole.hit .item { transform: translateY(0) scale(.85); opacity: .5; transition: transform .08s, opacity .2s; }
+  .bubble {
+    width: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a3d55, var(--surface) 70%);
+    border: 2px solid var(--divider);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(26px, 9vw, 40px);
+    line-height: 1;
+  }
+  .hole.good .bubble { border-color: var(--mood); box-shadow: 0 0 16px var(--mood); }
+  .hole.bad .bubble { border-color: var(--bad); box-shadow: 0 0 16px var(--bad); }
+  .ilabel {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(0,0,0,.55);
+    padding: 1px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+    max-width: 112%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pop {
+    position: absolute;
+    left: 50%; top: 8%;
+    font-size: 22px;
+    font-weight: 800;
+    z-index: 5;
+    pointer-events: none;
+    animation: rise .6s ease-out forwards;
+    text-shadow: 0 0 8px rgba(0,0,0,.6);
+  }
+  .pop.plus { color: var(--mood); }
+  .pop.minus { color: var(--bad); }
+  @keyframes rise {
+    from { opacity: 1; transform: translate(-50%, 0) scale(1.2); }
+    to   { opacity: 0; transform: translate(-50%, -36px) scale(1); }
+  }
+
+  /* 오버레이 카드 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 11, 20, .82);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 16px;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+    width: 100%;
+    max-width: 380px;
+    max-height: 100%;
+    overflow: auto;
+    text-align: center;
+  }
+  .card .brand { margin-bottom: 4px; }
+  .card h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .card p { color: var(--muted); line-height: 1.55; font-size: 14px; }
+  .rules { text-align: left; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 12px 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+  .rules b { color: var(--text); font-weight: 600; }
+
+  .moods {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin: 12px 0 14px;
+    max-height: 36vh;
+    overflow-y: auto;
+    padding: 2px;
+    touch-action: pan-y;
+  }
+  .mbtn {
+    font: inherit;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1.5px solid transparent;
+    color: var(--text);
+    text-align: left;
+    font-size: 13px;
+  }
+  .mbtn .dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; }
+  .mbtn b { font-weight: 700; letter-spacing: .04em; }
+  .mbtn span { color: var(--muted); font-size: 12px; }
+  .mbtn[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--bg)); }
+
+  .result-mood { font-size: 30px; font-weight: 700; letter-spacing: .1em; margin-top: 4px; }
+  .result-ko { font-size: 14px; color: var(--muted); }
+  .big { font-size: 60px; font-weight: 800; line-height: 1.1; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+  .grade { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .desc { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 10px 0 8px; font-size: 13px; text-align: left; }
+  .desc .base { color: var(--text); font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  .best { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .best .new { color: #ead48a; font-weight: 700; }
+  .tags { font-size: 12px; color: var(--accent); margin-bottom: 14px; }
+
+
+  .nudge { font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; }
+  .nudge b { color: var(--text); }
+  .card p b { font-weight: 700; }
+
+  /* 쿠폰 */
+  .coupon {
+    margin: 16px 0 12px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--c) 14%, var(--bg));
+    border: 1.5px solid var(--c);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--c) 35%, transparent);
+    animation: couponIn .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes couponIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+  .c-top { padding: 16px 12px 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 45%, transparent), transparent); }
+  .c-brand { font-size: 11px; letter-spacing: .28em; color: var(--muted); font-weight: 600; }
+  .c-amt { font-size: 46px; font-weight: 800; line-height: 1.1; color: var(--c); font-variant-numeric: tabular-nums; }
+  .c-amt small { font-size: 22px; margin-left: 2px; }
+  .c-what { font-size: 15px; font-weight: 600; }
+  .c-cut { position: relative; border-top: 2px dashed color-mix(in srgb, var(--c) 60%, transparent); margin: 0 14px; }
+  .c-cut::before, .c-cut::after {
+    content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--surface); border: 1.5px solid var(--c);
+  }
+  .c-cut::before { left: -26px; }
+  .c-cut::after { right: -26px; }
+  .c-bottom { padding: 12px 12px 14px; }
+  .c-mood { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; letter-spacing: .04em; }
+  .c-mood .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .c-desc { font-size: 12px; color: var(--muted); margin: 3px 0 10px; }
+  .c-code {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 17px; font-weight: 700; letter-spacing: .06em;
+    background: var(--bg); border: 1px dashed var(--divider); border-radius: 10px;
+    padding: 8px; -webkit-user-select: all; user-select: all;
+  }
+  button.copy {
+    font: inherit; font-size: 13px; font-weight: 600; margin-top: 8px;
+    background: transparent; color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 6px 14px;
+  }
+
+  .btns { display: flex; flex-direction: column; gap: 8px; }
+  button.primary, button.secondary {
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 14px;
+    padding: 14px 0;
+    width: 100%;
+    touch-action: manipulation;
+    border: none;
+  }
+  button.primary { background: var(--accent); color: var(--bg); }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--divider); font-size: 15px; padding: 12px 0; }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .5; }
+  .foot { font-size: 11px; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">MOOD COCKTAIL</div>
+    <h1>MOOD <span>SHAKER</span></h1>
+  </header>
+
+  <div class="hud">
+    <div class="box"><div class="label">점수</div><div class="value" id="score">0</div></div>
+    <div class="box"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
+  </div>
+  <div class="timebar"><div id="bar"></div></div>
+
+  <div class="recipe">
+    <div class="info">
+      <div class="mname" id="mname">LOVE<small>설렘</small></div>
+      <div class="hint">이 재료만 잡으세요!</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="glass">
+      <svg viewBox="0 0 46 64" aria-hidden="true">
+        <defs>
+          <clipPath id="cup"><path d="M4 4 H42 L27 34 V34 H19 Z"/></clipPath>
+        </defs>
+        <rect id="fill" x="0" y="34" width="46" height="30" fill="var(--mood)" clip-path="url(#cup)"/>
+        <path d="M4 4 H42 L27 34 H19 Z" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M23 34 V56 M13 60 H33" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+(() => {
+  const GAME_TIME = 30;
+  const HOLES = 9;
+  const FULL_GLASS = 20;  // 이 점수면 잔이 가득 참
+  const COUPON_SCORE = 20; // 이 점수 이상이면 쿠폰
+  const COUPON_AMT = 2000;
+
+  // ── MOOD COCKTAIL 무드 목록 (브랜드 사이트 데이터 기준) ──
+  const MOODS = [
+    { id: 'love', name: 'LOVE', ko: '설렘', color: '#f2a0b4', base: '복분자주', ing: ['딸기', '로즈', '복분자주'], desc: '딸기, 로즈, 복분자주를 활용한 달콤하고 로맨틱한 칵테일' },
+    { id: 'calm', name: 'CALM', ko: '편안함', color: '#b7a3ea', base: '약주', ing: ['라벤더', '레몬', '약주'], desc: '라벤더, 레몬, 약주를 활용한 은은하고 차분한 칵테일' },
+    { id: 'energy', name: 'ENERGY', ko: '신남', color: '#f5a65b', base: '스파클링 막걸리', ing: ['패션후르츠', '라임', '스파클링 막걸리'], desc: '패션후르츠, 라임, 스파클링 막걸리를 활용한 상큼하고 활기찬 칵테일' },
+    { id: 'fresh', name: 'FRESH', ko: '상쾌함', color: '#bfe3a0', base: '증류식 소주', ing: ['레몬', '민트', '증류식 소주'], desc: '레몬, 민트, 증류식 소주를 활용한 시원하고 깔끔한 칵테일' },
+    { id: 'chill', name: 'CHILL', ko: '차분함', color: '#a4425e', base: '안동소주', ing: ['안동소주', '베리', '오크'], desc: '안동소주, 베리, 오크 향을 활용한 깊고 부드러운 칵테일' },
+    { id: 'cozy', name: 'COZY', ko: '포근함', color: '#c98a5a', base: '이강주', ing: ['배', '시나몬', '꿀', '이강주'], desc: '배와 생강 향이 든 전주 이강주에 시나몬과 꿀을 더해, 추운 밤 담요를 덮은 듯 따뜻하고 포근한 칵테일' },
+    { id: 'dreamy', name: 'DREAMY', ko: '몽글함', color: '#f7c59f', base: '생막걸리', ing: ['복숭아', '바닐라', '생막걸리'], desc: '복숭아와 바닐라를 부드러운 생막걸리에 녹여, 구름처럼 몽글몽글한 질감을 살린 달콤한 칵테일' },
+    { id: 'brave', name: 'BRAVE', ko: '자신감', color: '#e2574c', base: '오미자 와인', ing: ['자몽', '토닉', '오미자 와인'], desc: '다섯 가지 맛을 내는 오미자 와인에 자몽과 토닉을 더해, 새콤하고 쌉쌀한 끝맛이 또렷한 칵테일' },
+    { id: 'memory', name: 'MEMORY', ko: '그리움', color: '#7fa88a', base: '매실주', ing: ['녹차', '꿀', '매실주'], desc: '매실주에 은은한 녹차와 꿀을 더해, 오래된 사진을 들추는 듯 잔잔하고 그리운 칵테일' },
+    { id: 'cheers', name: 'CHEERS', ko: '축하', color: '#ead48a', base: '사과 스파클링 와인', ing: ['청포도', '레몬', '사과 스파클링 와인'], desc: '우리 사과로 빚은 스파클링 와인에 청포도와 레몬을 더해, 터지는 기포만큼 신나는 축하의 칵테일' },
+    { id: 'groove', name: 'GROOVE', ko: '흥', color: '#ff6f91', base: '증류식 소주', ing: ['수박', '라임', '증류식 소주'], desc: '수박과 라임을 깔끔한 증류식 소주에 담아, 음악이 절로 흐르는 밤처럼 시원하고 흥이 나는 칵테일' },
+    { id: 'tender', name: 'TENDER', ko: '다정함', color: '#a9c8e8', base: '면천두견주', ing: ['배', '진달래 꽃잎', '면천두견주'], desc: '진달래로 빚은 면천두견주에 배를 더해, 소중한 사람과 나누기 좋은 다정하고 은은한 꽃향 칵테일' },
+    { id: 'focus', name: 'FOCUS', ko: '몰입', color: '#5fb3b3', base: '문배주', ing: ['생강', '레몬', '문배주'], desc: '배 향이 나는 문배주에 생강과 레몬을 더해, 흐트러진 생각을 모아주는 알싸하고 깔끔한 칵테일' },
+    { id: 'sunny', name: 'SUNNY', ko: '산뜻함', color: '#f9e04b', base: '제주 감귤 와인', ing: ['유자', '탄산수', '제주 감귤 와인'], desc: '제주 감귤 와인에 유자와 탄산을 더해, 햇살 같은 상큼함으로 기분을 환기하는 칵테일' },
+    { id: 'solo', name: 'SOLO', ko: '혼자만의 시간', color: '#8b5a8c', base: '감홍로', ing: ['대추', '계피', '감홍로'], desc: '붉은 빛의 감홍로에 대추와 계피를 더해, 혼자 천천히 음미하기 좋은 깊고 따뜻한 칵테일' },
+    { id: 'moonlight', name: 'MOONLIGHT', ko: '감성', color: '#6c7bd9', base: '한산소곡주', ing: ['무화과', '꿀', '한산소곡주'], desc: '달큰한 한산소곡주에 무화과와 꿀을 더해, 달빛 아래 감성이 차오르는 부드럽고 달콤한 칵테일' },
+    { id: 'spark', name: 'SPARK', ko: '짜릿함', color: '#4dd0b0', base: '화이트 럼', ing: ['라임', '민트', '화이트 럼'], desc: '화이트 럼에 라임과 민트를 듬뿍 넣어, 처음 만난 사람과도 금방 친해지는 짜릿하고 상쾌한 칵테일' },
+    { id: 'wild', name: 'WILD', ko: '일탈', color: '#ff8f6b', base: '데킬라', ing: ['자몽', '라임', '소금', '데킬라'], desc: '데킬라에 자몽과 라임, 잔 테두리 소금을 더해, 오늘만큼은 틀에서 벗어나고 싶은 밤의 칵테일' },
+    { id: 'comfort', name: 'COMFORT', ko: '위로', color: '#d4a373', base: '위스키', ing: ['꿀', '레몬', '따뜻한 물', '위스키'], desc: '위스키에 꿀과 레몬, 따뜻한 물을 더해, 지친 하루를 토닥여 주는 따뜻한 위로의 한 잔' },
+    { id: 'breeze', name: 'BREEZE', ko: '여유', color: '#9ad1f5', base: '위스키', ing: ['탄산수', '레몬', '위스키'], desc: '위스키에 차가운 탄산수와 레몬을 더한 하이볼, 바람 쐬듯 가볍게 여유를 되찾는 칵테일' },
+    { id: 'elegant', name: 'ELEGANT', ko: '우아함', color: '#c9c1ef', base: '진', ing: ['엘더플라워 시럽', '오이', '토닉', '진'], desc: '진에 엘더플라워와 오이, 토닉을 더해, 맑고 우아한 꽃향이 퍼지는 칵테일' },
+    { id: 'noir', name: 'NOIR', ko: '깊은 밤', color: '#c7802f', base: '버번 위스키', ing: ['오렌지 필', '비터스', '각설탕', '버번 위스키'], desc: '버번 위스키에 비터스와 오렌지 향을 입힌 올드패션드, 밤이 깊어질수록 맛있는 단단한 한 잔' },
+    { id: 'bittersweet', name: 'BITTERSWEET', ko: '쓸쓸달콤', color: '#c2185b', base: '진', ing: ['캄파리', '스위트 베르무트', '오렌지', '진'], desc: '진과 캄파리, 스위트 베르무트를 같은 비율로 섞은 네그로니, 쓸쓸하면서도 달콤한 마음 같은 칵테일' }
+  ];
+
+  // 재료 → 아이콘
+  const ICON = {
+    '딸기': '🍓', '로즈': '🌹', '복분자주': '🍷', '라벤더': '🪻', '레몬': '🍋', '약주': '🍶',
+    '패션후르츠': '🥭', '라임': '🍈', '스파클링 막걸리': '🍾', '민트': '🌿', '증류식 소주': '🍶',
+    '안동소주': '🍶', '베리': '🫐', '오크': '🪵', '배': '🍐', '시나몬': '🥢', '꿀': '🍯', '이강주': '🍶',
+    '복숭아': '🍑', '바닐라': '🍦', '생막걸리': '🥛', '자몽': '🍊', '토닉': '🫧', '오미자 와인': '🍷',
+    '녹차': '🍵', '매실주': '🍶', '청포도': '🍇', '사과 스파클링 와인': '🍏', '수박': '🍉',
+    '진달래 꽃잎': '🌸', '면천두견주': '🍶', '생강': '🫚', '문배주': '🍶', '유자': '🍊', '탄산수': '🫧',
+    '제주 감귤 와인': '🍊', '대추': '🌰', '계피': '🥢', '감홍로': '🍶', '무화과': '🟣', '한산소곡주': '🍶',
+    '화이트 럼': '🥃', '소금': '🧂', '데킬라': '🌵', '따뜻한 물': '☕', '위스키': '🥃',
+    '엘더플라워 시럽': '🌼', '오이': '🥒', '진': '🍸', '오렌지 필': '🍊', '비터스': '💧',
+    '각설탕': '🍬', '버번 위스키': '🥃', '캄파리': '🔴', '스위트 베르무트': '🍷', '오렌지': '🍊'
+  };
+  const icon = n => ICON[n] || '🍸';
+  const ALL_ING = [...new Set(MOODS.flatMap(m => m.ing))];
+
+  const $ = id => document.getElementById(id);
+  const board = $('board'), scoreEl = $('score'), timeEl = $('time'), bar = $('bar');
+  const overlay = $('overlay'), card = $('card'), fill = $('fill');
+
+  let mood = MOODS[0], decoys = [];
+  let score = 0, good = 0, bad = 0, playing = false, startAt = 0, rafId = 0, spawnTimer = 0;
+  const holes = [], hideTimers = new Array(HOLES).fill(0), holeItem = new Array(HOLES).fill(null);
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+  const bestOf = id => +store.get('mood-shaker-best-' + id) || 0;
+
+  // 구멍(잔) 9개
+  for (let i = 0; i < HOLES; i++) {
+    const h = document.createElement('div');
+    h.className = 'hole';
+    h.innerHTML = '<div class="item"><div class="bubble"></div><div class="ilabel"></div></div>';
+    h.addEventListener('pointerdown', e => { e.preventDefault(); tap(i); });
+    board.appendChild(h);
+    holes.push(h);
+  }
+
+  function setMood(m) {
+    mood = m;
+    document.documentElement.style.setProperty('--mood', m.color);
+    $('mname').innerHTML = `${m.name}<small>${m.ko}</small>`;
+    $('chips').innerHTML = m.ing.map(n => `<span class="chip">${icon(n)} ${n}</span>`).join('');
+    // 방해 재료: 레시피에 없는 재료 중, 아이콘도 겹치지 않는 것만 (헷갈리지 않게)
+    const goodIcons = new Set(m.ing.map(icon));
+    decoys = ALL_ING.filter(n => !m.ing.includes(n) && !goodIcons.has(icon(n)));
+    store.set('mood-shaker-last', m.id);
+    updateGlass();
+  }
+
+  function updateGlass() {
+    const r = Math.max(0, Math.min(1, score / FULL_GLASS));
+    const h = 30 * r;                  // 잔 높이 4~34
+    fill.setAttribute('y', 34 - h);
+    fill.setAttribute('height', h);
+  }
+
+  // 효과음
+  let audio;
+  function tone(f1, f2, dur, type) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = type;
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(audio.destination);
+      o.start(); o.stop(t + dur);
+    } catch {}
+  }
+
+  function popText(h, text, cls) {
+    const p = document.createElement('div');
+    p.className = 'pop ' + cls;
+    p.textContent = text;
+    h.appendChild(p);
+    setTimeout(() => p.remove(), 600);
+  }
+
+  function tap(i) {
+    const h = holes[i], it = holeItem[i];
+    if (!playing || !it || !h.classList.contains('up') || h.classList.contains('hit')) return;
+    h.classList.add('hit');
+    if (it.good) {
+      score++; good++;
+      h.classList.add('good');
+      popText(h, '+1', 'plus');
+      tone(880, 1320, 0.09, 'sine');
+      if (navigator.vibrate) navigator.vibrate(20);
+    } else {
+      score = Math.max(0, score - 1); bad++;
+      h.classList.add('bad');
+      popText(h, '−1', 'minus');
+      tone(220, 110, 0.18, 'square');
+      if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+    }
+    scoreEl.textContent = score;
+    updateGlass();
+    clearTimeout(hideTimers[i]);
+    hideTimers[i] = setTimeout(() => hide(i), 250);
+  }
+
+  function hide(i) {
+    holes[i].classList.remove('up', 'hit', 'good', 'bad');
+    holeItem[i] = null;
+  }
+
+  const progress = () => Math.min(1, (performance.now() - startAt) / (GAME_TIME * 1000));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  function spawn() {
+    if (!playing) return;
+    const p = progress();
+    const free = holes.map((_, i) => i).filter(i => !holes[i].classList.contains('up'));
+    const count = Math.random() < 0.2 + p * 0.4 ? 2 : 1;
+    for (let k = 0; k < count && free.length; k++) {
+      const i = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+      const isGood = Math.random() < 0.58;            // 정답 재료 확률
+      const name = isGood ? pick(mood.ing) : pick(decoys);
+      holeItem[i] = { name, good: isGood };
+      holes[i].querySelector('.bubble').textContent = icon(name);
+      holes[i].querySelector('.ilabel').textContent = name;
+      holes[i].classList.add('up');
+      const stay = 1150 - p * 450 + Math.random() * 300;
+      clearTimeout(hideTimers[i]);
+      hideTimers[i] = setTimeout(() => hide(i), stay);
+    }
+    spawnTimer = setTimeout(spawn, 720 - p * 380 + Math.random() * 250);
+  }
+
+  function tick() {
+    const left = Math.max(0, GAME_TIME - (performance.now() - startAt) / 1000);
+    timeEl.textContent = Math.ceil(left);
+    timeEl.classList.toggle('low', left <= 5 && left > 0);
+    bar.style.transform = `scaleX(${left / GAME_TIME})`;
+    if (left <= 0) return end();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    score = good = bad = 0;
+    scoreEl.textContent = 0;
+    updateGlass();
+    holes.forEach((_, i) => { clearTimeout(hideTimers[i]); hide(i); });
+    overlay.classList.add('hidden');
+    playing = true;
+    startAt = performance.now();
+    tick();
+    spawnTimer = setTimeout(spawn, 500);
+  }
+
+  function grade(s) {
+    if (s >= 28) return '🏆 마스터 바텐더의 한 잔';
+    if (s >= 20) return '✨ 잔이 가득 찼어요!';
+    if (s >= 12) return '🍸 딱 좋은 한 잔';
+    if (s >= 6)  return '💧 조금 연한 한 잔';
+    return '🧊 얼음만 남았어요…';
+  }
+
+  function end() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    clearTimeout(spawnTimer);
+    holes.forEach((_, i) => { clearTimeout(hideTimers[i]); hide(i); });
+    timeEl.textContent = 0;
+    timeEl.classList.remove('low');
+
+    const best = bestOf(mood.id);
+    const isNew = score > best;
+    if (isNew) store.set('mood-shaker-best-' + mood.id, score);
+
+    if (score >= COUPON_SCORE) showCoupon(isNew, best);
+    else showResult(isNew, best);
+    overlay.classList.remove('hidden');
+  }
+
+  // 결과 화면 버튼 연결 (끝나자마자 연타로 바로 재시작되는 것 방지)
+  function bindButtons() {
+    const again = $('again'), other = $('other');
+    again.disabled = other.disabled = true;
+    setTimeout(() => { again.disabled = other.disabled = false; }, 600);
+    again.addEventListener('click', start);
+    other.addEventListener('click', showPicker);
+  }
+
+  const bestLine = (isNew, best) =>
+    isNew ? '<span class="new">🎉 이 무드 최고 기록!</span>' : `${mood.name} 최고 기록: ${best}`;
+
+  // 20점 미만: 일반 결과
+  function showResult(isNew, best) {
+    card.innerHTML = `
+      <div class="brand">오늘의 무드 칵테일</div>
+      <div class="result-mood" style="color:${mood.color}">${mood.name}</div>
+      <div class="result-ko">${mood.ko}</div>
+      <div class="big" style="color:${mood.color}">${score}</div>
+      <div class="grade">${grade(score)}</div>
+      <p>맞힌 재료 ${good}개 · 잘못 넣은 재료 ${bad}개</p>
+      <div class="desc">
+        <div class="base">${mood.base} 베이스 · ${mood.ing.map(icon).join(' ')}</div>
+        ${mood.desc}
+      </div>
+      <div class="best">${bestLine(isNew, best)}</div>
+      <div class="nudge">🎟️ <b>${COUPON_SCORE}점</b> 이상이면 <b>${mood.name}</b> 2,000원 쿠폰! <br>앞으로 <b>${COUPON_SCORE - score}점</b> 남았어요</div>
+      <div class="btns">
+        <button class="primary" id="again">다시 하기</button>
+        <button class="secondary" id="other">다른 무드 고르기</button>
+      </div>`;
+    bindButtons();
+  }
+
+  // 20점 이상: 선택한 칵테일 쿠폰
+  function showCoupon(isNew, best) {
+    const code = 'MOOD-' + mood.name.slice(0, 4) + '-' +
+      Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + COUPON_AMT;
+    card.innerHTML = `
+      <div class="brand">MISSION CLEAR</div>
+      <h2>🎉 쿠폰이 도착했어요!</h2>
+      <p>${mood.name} 칵테일을 <b style="color:${mood.color}">${score}점</b>으로 완성했어요</p>
+      <div class="coupon" style="--c:${mood.color}">
+        <div class="c-top">
+          <div class="c-brand">MOOD COCKTAIL</div>
+          <div class="c-amt">2,000<small>원</small></div>
+          <div class="c-what">할인 쿠폰</div>
+        </div>
+        <div class="c-cut"></div>
+        <div class="c-bottom">
+          <div class="c-mood"><i class="dot" style="background:${mood.color}"></i>${mood.name} · ${mood.ko}</div>
+          <div class="c-desc">${mood.base} 베이스 ${mood.ing.map(icon).join(' ')} 무드 키트 전용</div>
+          <div class="c-code" id="code">${code}</div>
+          <button class="copy" id="copy">쿠폰 코드 복사</button>
+        </div>
+      </div>
+      <div class="best">${bestLine(isNew, best)}</div>
+      <div class="btns">
+        <button class="primary" id="again">다시 하기</button>
+        <button class="secondary" id="other">다른 무드 고르기</button>
+      </div>`;
+    $('copy').addEventListener('click', async () => {
+      const btn = $('copy');
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '복사했어요 ✓';
+      } catch {
+        // 복사가 막힌 환경이면 코드를 선택해서 직접 복사할 수 있게
+        const r = document.createRange(); r.selectNodeContents($('code'));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = '코드를 길게 눌러 복사하세요';
+      }
+    });
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    tone(660, 1320, 0.25, 'sine');
+    bindButtons();
+  }
+
+  function showPicker() {
+    let sel = mood;
+    card.innerHTML = `
+      <div class="brand">MOOD COCKTAIL</div>
+      <h2>오늘 당신의 기분은?</h2>
+      <div class="moods" id="moods">
+        ${MOODS.map(m => `
+          <button class="mbtn" data-id="${m.id}" style="--c:${m.color}" aria-pressed="${m.id === sel.id}">
+            <i class="dot" style="background:${m.color}"></i>
+            <div><b>${m.name}</b><br><span>${m.ko}</span></div>
+          </button>`).join('')}
+      </div>
+      <div class="rules">
+        🍸 잔에서 재료가 튀어나와요<br>
+        <b>내 무드 레시피 재료</b>를 터치하면 <b>+1</b><br>
+        다른 재료를 넣으면 <b>−1</b> · 시간은 <b>30초</b><br>
+        🎟️ <b>20점 이상</b>이면 그 무드 <b>2,000원 쿠폰</b>!
+      </div>
+      <div class="btns">
+        <button class="primary" id="go">${sel.name} 만들기 시작</button>
+        <button class="secondary" id="rand">🎲 랜덤 무드</button>
+      </div>
+      <div class="foot">게임 속 칵테일 정보는 MOOD COCKTAIL 무드 컬렉션 기준이에요.</div>`;
+    const go = $('go');
+    const choose = m => {
+      sel = m;
+      setMood(m);
+      card.querySelectorAll('.mbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id));
+      go.textContent = `${m.name} 만들기 시작`;
+    };
+    $('moods').addEventListener('click', e => {
+      const b = e.target.closest('.mbtn');
+      if (b) choose(MOODS.find(m => m.id === b.dataset.id));
+    });
+    $('rand').addEventListener('click', () => {
+      choose(pick(MOODS));
+      const b = card.querySelector(`.mbtn[data-id="${sel.id}"]`);
+      if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    go.addEventListener('click', start);
+    overlay.classList.remove('hidden');
+  }
+
+  // 화면 높이에 맞춰 보드 크기 조절 (세 번째 줄이 잘리지 않게)
+  function fitBoard() {
+    board.style.width = '100%';
+    const maxW = board.getBoundingClientRect().width;
+    const avail = window.innerHeight - board.getBoundingClientRect().top - 16;
+    const w = Math.min(maxW, (avail - 28) / 1.05 + 24);
+    board.style.width = Math.max(220, w) + 'px';
+  }
+  window.addEventListener('resize', fitBoard);
+  fitBoard();
+
+  setMood(MOODS.find(m => m.id === store.get('mood-shaker-last')) || MOODS[0]);
+  showPicker();
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) end(); });
+})();
+</script>
+</body>
+</html>
