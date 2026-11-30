@@ -352,6 +352,50 @@
   .coupon-card .c-bottom { padding: 10px 12px 12px; }
   .coupon-card .nudge { margin-bottom: 8px; padding: 8px 12px; }
   .coupon-card .best { margin-bottom: 10px; }
+  /* 순위표 등록 */
+  .submit { background: var(--bg); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; }
+  .submit .st { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .submit .st small { font-weight: 500; color: var(--muted); }
+  .submit form { display: flex; gap: 6px; }
+  .submit input {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; /* 16px 미만이면 아이폰이 화면을 확대함 */
+    padding: 9px 10px; border-radius: 10px; border: 1px solid var(--divider);
+    background: var(--surface); color: var(--text); -webkit-user-select: text; user-select: text;
+  }
+  .submit input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .submit button {
+    font: inherit; font-size: 14px; font-weight: 700; padding: 0 14px; border-radius: 10px; border: none;
+    background: var(--accent); color: var(--bg); white-space: nowrap;
+  }
+  .submit .msg { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 1em; }
+  .submit .msg.err { color: var(--bad); }
+  .submit .msg.ok { color: #a8e6d2; }
+
+  /* 순위표 */
+  .board-card { text-align: left; }
+  .board-card h2 { text-align: center; }
+  .btabs { display: flex; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+  .btabs button {
+    font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--divider); background: transparent; color: var(--muted);
+  }
+  .btabs button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: transparent; }
+  .rank { list-style: none; margin: 0 0 12px; padding: 0; }
+  .rank li {
+    display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 10px; font-size: 14px;
+  }
+  .rank li:nth-child(odd) { background: var(--bg); }
+  .rank li.me { outline: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+  .rank .no { font-weight: 800; text-align: center; color: var(--muted); }
+  .rank li:nth-child(-n+3) .no { font-size: 18px; }
+  .rank .who { min-width: 0; }
+  .rank .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank .who span { font-size: 11px; color: var(--muted); }
+  .rank .pts { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .bnote { font-size: 13px; color: var(--muted); text-align: center; padding: 18px 0; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .row3 > * { font-size: 13px !important; padding: 12px 0 !important; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row2 > * { font-size: 15px !important; padding: 12px 0 !important; }
   a.home-link {
@@ -433,6 +477,10 @@
   </div>
 
   <div class="board" id="board"></div>
+</div>
+
+<div class="overlay hidden" id="boardOverlay" style="z-index:15">
+  <div class="card board-card" id="boardCard"></div>
 </div>
 
 <div class="overlay" id="overlay">
@@ -699,6 +747,7 @@
 
   function start() {
     score = good = bad = 0;
+    gameId++;
     maxCombo = 0; setCombo(0);
     scoreEl.textContent = 0;
     renderBest();
@@ -744,6 +793,8 @@
     setTimeout(() => { again.disabled = other.disabled = false; }, 600);
     again.addEventListener('click', start);
     other.addEventListener('click', showPicker);
+    $('openBoard').addEventListener('click', () => showBoard(mood.id));
+    bindSubmit();
   }
 
   const bestLine = (isNew, best) =>
@@ -764,12 +815,14 @@
         ${mood.desc}
       </div>
       <div class="best">${bestLine(isNew, best)}</div>
+      ${submitBox()}
       <div class="nudge">🎟️ <b>${COUPON_SCORE}점</b> 이상이면 <b>${mood.name}</b> ${won(TIERS[0].amt)}원 쿠폰! <br>앞으로 <b>${COUPON_SCORE - score}점</b> 남았어요</div>
       <div class="btns">
         <button class="primary" id="again">다시 하기</button>
-        <div class="row2">
-          <button class="secondary" id="other">다른 무드 고르기</button>
-          <a class="home-link" href="${HOME_URL}">🍸 홈페이지 가기</a>
+        <div class="row3">
+          <button class="secondary" id="other">다른 무드</button>
+          <button class="secondary" id="openBoard">🏅 순위표</button>
+          <a class="home-link" href="${HOME_URL}">🍸 홈페이지</a>
         </div>
       </div>`;
     bindButtons();
@@ -805,11 +858,13 @@
       ${next ? `<div class="nudge">${next.emoji} <b>${next.min - score}점</b> 더 모으면 <b>${won(next.amt)}원</b> ${next.title}!</div>`
              : `<div class="nudge">🏆 최고 등급 쿠폰이에요!</div>`}
       <div class="best">${bestLine(isNew, best)}</div>
+      ${submitBox()}
       <div class="btns">
         <button class="primary" id="again">다시 하기</button>
-        <div class="row2">
-          <button class="secondary" id="other">다른 무드 고르기</button>
-          <a class="home-link" href="${HOME_URL}">🍸 홈페이지 가기</a>
+        <div class="row3">
+          <button class="secondary" id="other">다른 무드</button>
+          <button class="secondary" id="openBoard">🏅 순위표</button>
+          <a class="home-link" href="${HOME_URL}">🍸 홈페이지</a>
         </div>
       </div>`;
     $('copy').addEventListener('click', async () => {
@@ -827,6 +882,130 @@
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     clink(0); tone(1047, 2093, 0.3, 'sine', 0.1, 0.12);
     bindButtons();
+  }
+
+  // ───────── 함께 보는 순위표 (Supabase) ─────────
+  // Supabase 프로젝트를 만든 뒤 아래 두 값을 채우면 순위표가 켜집니다.
+  // key에는 'publishable'(또는 anon public) 키만 넣으세요. 이 키는 원래 웹페이지에 공개되는 키예요.
+  // secret / service_role 키는 절대 넣지 마세요.
+  const LEADERBOARD = {
+    url: '',   // 예: 'https://abcdefgh.supabase.co'
+    key: ''    // 예: 'sb_publishable_...' 또는 'eyJ...'(anon public)
+  };
+  const lbOn = () => !!(LEADERBOARD.url && LEADERBOARD.key);
+  const lbHeaders = () => {
+    const h = { apikey: LEADERBOARD.key, 'Content-Type': 'application/json' };
+    if (LEADERBOARD.key.startsWith('eyJ')) h.Authorization = 'Bearer ' + LEADERBOARD.key;
+    return h;
+  };
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // 별명 검사: 2~10자, 연락처·이메일처럼 보이는 것은 막기 (실명 대신 별명만)
+  function checkNick(n) {
+    n = n.trim().replace(/\s+/g, ' ');
+    if (n.length < 2 || n.length > 10) return [null, '별명은 2~10자로 적어 주세요.'];
+    if (/[0-9]{6,}|@|https?:|www\./i.test(n.replace(/[\s-]/g, ''))) return [null, '전화번호·이메일·링크는 넣을 수 없어요.'];
+    if (/[<>]/.test(n)) return [null, '< > 기호는 쓸 수 없어요.'];
+    return [n, ''];
+  }
+
+  let lastSubmit = null;   // 이번 판에 등록했는지 (한 판에 한 번만)
+  let gameId = 0;
+
+  function submitBox() {
+    if (!lbOn()) return '';
+    if (score <= 0) return '';
+    const done = lastSubmit === gameId;
+    return `
+      <div class="submit">
+        <div class="st">🏅 순위표에 올리기 <small>· 실명 대신 별명만 적어 주세요</small></div>
+        <form id="subForm" autocomplete="off">
+          <input id="nick" maxlength="10" placeholder="별명 (2~10자)" value="${esc(store.get('mood-shaker-nick') || '')}" ${done ? 'disabled' : ''}>
+          <button type="submit" id="subBtn" ${done ? 'disabled' : ''}>${done ? '등록됨' : '등록'}</button>
+        </form>
+        <div class="msg" id="subMsg">${done ? '이번 기록은 이미 등록했어요.' : '모든 참가자가 함께 보는 순위표예요.'}</div>
+      </div>`;
+  }
+
+  function bindSubmit() {
+    const form = $('subForm');
+    if (!form) return;
+    const myGame = gameId;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = $('subMsg'), btn = $('subBtn'), input = $('nick');
+      const [nick, err] = checkNick(input.value);
+      if (!nick) { msg.textContent = err; msg.className = 'msg err'; return; }
+      btn.disabled = input.disabled = true;
+      msg.textContent = '등록 중…'; msg.className = 'msg';
+      try {
+        const r = await fetch(LEADERBOARD.url + '/rest/v1/scores', {
+          method: 'POST',
+          headers: { ...lbHeaders(), Prefer: 'return=minimal' },
+          body: JSON.stringify({ nickname: nick, mood: mood.id, score, max_combo: maxCombo })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        store.set('mood-shaker-nick', nick);
+        lastSubmit = myGame;
+        btn.textContent = '등록됨';
+        msg.textContent = '등록했어요! 순위표에서 확인해 보세요.'; msg.className = 'msg ok';
+        showBoard(mood.id, nick);
+      } catch (ex) {
+        btn.disabled = input.disabled = false;
+        msg.textContent = '등록하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; msg.className = 'msg err';
+      }
+    });
+  }
+
+  const boardOverlay = $('boardOverlay'), boardCard = $('boardCard');
+  boardOverlay.addEventListener('click', e => { if (e.target === boardOverlay) boardOverlay.classList.add('hidden'); });
+
+  async function showBoard(tab, highlight) {
+    highlight = highlight || store.get('mood-shaker-nick') || '';
+    const m = MOODS.find(x => x.id === tab);
+    boardCard.innerHTML = `
+      <div class="brand" style="text-align:center">MOOD SHAKER</div>
+      <h2>🏅 모두의 순위표</h2>
+      <div class="btabs">
+        <button data-tab="all" aria-pressed="${tab === 'all'}">전체</button>
+        <button data-tab="${mood.id}" aria-pressed="${tab === mood.id}">${mood.name}</button>
+      </div>
+      <div id="rankBox"><div class="bnote">불러오는 중…</div></div>
+      <div class="btns"><button class="secondary" id="closeBoard">닫기</button></div>`;
+    boardOverlay.classList.remove('hidden');
+    $('closeBoard').addEventListener('click', () => boardOverlay.classList.add('hidden'));
+    boardCard.querySelectorAll('.btabs button').forEach(b => b.addEventListener('click', () => showBoard(b.dataset.tab, highlight)));
+
+    const box = $('rankBox');
+    if (!lbOn()) { box.innerHTML = '<div class="bnote">순위표를 준비하고 있어요.</div>'; return; }
+    try {
+      let q = '/rest/v1/scores?select=nickname,mood,score,max_combo,created_at&order=score.desc,created_at.asc&limit=200';
+      if (m) q += '&mood=eq.' + encodeURIComponent(m.id);
+      const r = await fetch(LEADERBOARD.url + q, { headers: lbHeaders() });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      // 같은 별명은 가장 높은 기록 하나만
+      const seen = new Set(), top = [];
+      for (const row of rows) {
+        const k = row.nickname.toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k); top.push(row);
+        if (top.length >= 20) break;
+      }
+      if (!top.length) { box.innerHTML = '<div class="bnote">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</div>'; return; }
+      const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+      box.innerHTML = '<ol class="rank">' + top.map((row, i) => {
+        const mm = MOODS.find(x => x.id === row.mood);
+        const me = highlight && row.nickname.toLowerCase() === highlight.toLowerCase();
+        return `<li class="${me ? 'me' : ''}">
+          <span class="no">${medal(i)}</span>
+          <span class="who"><b>${esc(row.nickname)}${me ? ' (나)' : ''}</b><span>${mm ? `<i style="color:${mm.color}">●</i> ${mm.name}` : esc(row.mood)} · 콤보 ${row.max_combo}</span></span>
+          <span class="pts" style="color:${mm ? mm.color : 'inherit'}">${row.score}</span>
+        </li>`;
+      }).join('') + '</ol>';
+    } catch (ex) {
+      box.innerHTML = '<div class="bnote">순위표를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
+    }
   }
 
   function showPicker() {
@@ -855,10 +1034,14 @@
       </div>
       <div class="btns">
         <button class="primary" id="go">${sel.name} 만들기 시작</button>
-        <button class="secondary" id="rand">🎲 랜덤 무드</button>
+        <div class="row2">
+          <button class="secondary" id="rand">🎲 랜덤 무드</button>
+          <button class="secondary" id="openBoard2">🏅 순위표</button>
+        </div>
       </div>
       <div class="foot">게임 속 칵테일 정보는 MOOD COCKTAIL 무드 컬렉션 기준이에요.</div>`;
     const go = $('go');
+    $('openBoard2').addEventListener('click', () => showBoard('all'));
     const choose = m => {
       sel = m;
       setMood(m);
