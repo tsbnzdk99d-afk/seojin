@@ -380,6 +380,15 @@
     border: 1px solid var(--divider); background: transparent; color: var(--muted);
   }
   .btabs button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: transparent; }
+  .bsub { text-align: center; font-size: 12px; color: var(--muted); margin-top: -2px; }
+  .bbanner {
+    text-align: center; font-weight: 700; font-size: 14px; margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px;
+    background: color-mix(in srgb, var(--mood) 22%, var(--bg)); border: 1px solid var(--mood);
+    animation: couponIn .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  .rank li.me { animation: rankUp .6s ease-out; }
+  @keyframes rankUp { from { transform: translateY(18px); opacity: .3; } }
+  .rank { max-height: 46vh; overflow-y: auto; touch-action: pan-y; }
   .rank { list-style: none; margin: 0 0 12px; padding: 0; }
   .rank li {
     display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px;
@@ -912,8 +921,54 @@
   let lastSubmit = null;   // 이번 판에 등록했는지 (한 판에 한 번만)
   let gameId = 0;
 
+  // ── 기록 저장소: Supabase를 연결하면 '모두의 순위표', 아니면 '이 휴대폰 순위표' ──
+  const LOCAL_KEY = 'mood-shaker-board';
+  const localRows = () => { try { return JSON.parse(store.get(LOCAL_KEY) || '[]'); } catch { return []; } };
+  const sortRows = rows => rows.sort((x, y) => y.score - x.score || String(x.created_at).localeCompare(String(y.created_at)));
+
+  async function fetchRows(moodId) {
+    if (!lbOn()) {
+      const rows = localRows().filter(r => !moodId || r.mood === moodId);
+      return sortRows(rows);
+    }
+    let q = '/rest/v1/scores?select=nickname,mood,score,max_combo,created_at&order=score.desc,created_at.asc&limit=200';
+    if (moodId) q += '&mood=eq.' + encodeURIComponent(moodId);
+    const r = await fetch(LEADERBOARD.url + q, { headers: lbHeaders() });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function addRow(row) {
+    if (!lbOn()) {
+      const rows = sortRows(localRows().concat({ ...row, created_at: new Date().toISOString() })).slice(0, 300);
+      store.set(LOCAL_KEY, JSON.stringify(rows));
+      return;
+    }
+    const r = await fetch(LEADERBOARD.url + '/rest/v1/scores', {
+      method: 'POST',
+      headers: { ...lbHeaders(), Prefer: 'return=minimal' },
+      body: JSON.stringify(row)
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+
+  // 같은 별명은 가장 높은 기록 하나만 남긴 순위
+  function ranked(rows, limit) {
+    const seen = new Set(), top = [];
+    for (const row of rows) {
+      const k = row.nickname.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k); top.push(row);
+      if (limit && top.length >= limit) break;
+    }
+    return top;
+  }
+  const rankOf = (rows, nick) => {
+    const i = ranked(rows).findIndex(r => r.nickname.toLowerCase() === nick.toLowerCase());
+    return i < 0 ? null : i + 1;
+  };
+
   function submitBox() {
-    if (!lbOn()) return '';
     if (score <= 0) return '';
     const done = lastSubmit === gameId;
     return `
@@ -923,7 +978,7 @@
           <input id="nick" maxlength="10" placeholder="별명 (2~10자)" value="${esc(store.get('mood-shaker-nick') || '')}" ${done ? 'disabled' : ''}>
           <button type="submit" id="subBtn" ${done ? 'disabled' : ''}>${done ? '등록됨' : '등록'}</button>
         </form>
-        <div class="msg" id="subMsg">${done ? '이번 기록은 이미 등록했어요.' : '모든 참가자가 함께 보는 순위표예요.'}</div>
+        <div class="msg" id="subMsg">${done ? '이번 기록은 이미 등록했어요.' : lbOn() ? '모든 참가자가 함께 보는 순위표예요.' : '이 휴대폰의 순위표에 저장돼요.'}</div>
       </div>`;
   }
 
@@ -939,17 +994,19 @@
       btn.disabled = input.disabled = true;
       msg.textContent = '등록 중…'; msg.className = 'msg';
       try {
-        const r = await fetch(LEADERBOARD.url + '/rest/v1/scores', {
-          method: 'POST',
-          headers: { ...lbHeaders(), Prefer: 'return=minimal' },
-          body: JSON.stringify({ nickname: nick, mood: mood.id, score, max_combo: maxCombo })
-        });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const before = rankOf(await fetchRows(null), nick);
+        await addRow({ nickname: nick, mood: mood.id, score, max_combo: maxCombo });
+        const after = rankOf(await fetchRows(null), nick);
         store.set('mood-shaker-nick', nick);
         lastSubmit = myGame;
         btn.textContent = '등록됨';
-        msg.textContent = '등록했어요! 순위표에서 확인해 보세요.'; msg.className = 'msg ok';
-        showBoard(mood.id, nick);
+        // 순위 변화 안내
+        let note;
+        if (before === null) note = `🎉 ${after}위로 순위표에 올랐어요!`;
+        else if (after < before) note = `🚀 순위가 올랐어요! ${before}위 → ${after}위`;
+        else note = `지금 ${after}위예요. 이전 기록이 더 높아서 순위는 그대로예요.`;
+        msg.textContent = note; msg.className = 'msg ok';
+        showBoard('all', nick, note);
       } catch (ex) {
         btn.disabled = input.disabled = false;
         msg.textContent = '등록하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; msg.className = 'msg err';
@@ -960,12 +1017,14 @@
   const boardOverlay = $('boardOverlay'), boardCard = $('boardCard');
   boardOverlay.addEventListener('click', e => { if (e.target === boardOverlay) boardOverlay.classList.add('hidden'); });
 
-  async function showBoard(tab, highlight) {
+  async function showBoard(tab, highlight, banner) {
     highlight = highlight || store.get('mood-shaker-nick') || '';
     const m = MOODS.find(x => x.id === tab);
     boardCard.innerHTML = `
       <div class="brand" style="text-align:center">MOOD SHAKER</div>
-      <h2>🏅 모두의 순위표</h2>
+      <h2>🏅 ${lbOn() ? '모두의 순위표' : '순위표'}</h2>
+      ${lbOn() ? '' : '<div class="bsub">이 휴대폰에서 등록한 기록이에요</div>'}
+      ${banner ? `<div class="bbanner">${esc(banner)}</div>` : ''}
       <div class="btabs">
         <button data-tab="all" aria-pressed="${tab === 'all'}">전체</button>
         <button data-tab="${mood.id}" aria-pressed="${tab === mood.id}">${mood.name}</button>
@@ -977,21 +1036,8 @@
     boardCard.querySelectorAll('.btabs button').forEach(b => b.addEventListener('click', () => showBoard(b.dataset.tab, highlight)));
 
     const box = $('rankBox');
-    if (!lbOn()) { box.innerHTML = '<div class="bnote">순위표를 준비하고 있어요.</div>'; return; }
     try {
-      let q = '/rest/v1/scores?select=nickname,mood,score,max_combo,created_at&order=score.desc,created_at.asc&limit=200';
-      if (m) q += '&mood=eq.' + encodeURIComponent(m.id);
-      const r = await fetch(LEADERBOARD.url + q, { headers: lbHeaders() });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const rows = await r.json();
-      // 같은 별명은 가장 높은 기록 하나만
-      const seen = new Set(), top = [];
-      for (const row of rows) {
-        const k = row.nickname.toLowerCase();
-        if (seen.has(k)) continue;
-        seen.add(k); top.push(row);
-        if (top.length >= 20) break;
-      }
+      const top = ranked(await fetchRows(m ? m.id : null), 20);
       if (!top.length) { box.innerHTML = '<div class="bnote">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</div>'; return; }
       const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
       box.innerHTML = '<ol class="rank">' + top.map((row, i) => {
@@ -1003,6 +1049,8 @@
           <span class="pts" style="color:${mm ? mm.color : 'inherit'}">${row.score}</span>
         </li>`;
       }).join('') + '</ol>';
+      const meRow = box.querySelector('li.me');
+      if (meRow) meRow.scrollIntoView({ block: 'nearest' });
     } catch (ex) {
       box.innerHTML = '<div class="bnote">순위표를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
     }
