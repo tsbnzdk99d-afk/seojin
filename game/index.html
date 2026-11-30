@@ -190,6 +190,13 @@
   }
   .pop.plus { color: var(--mood); }
   .pop.minus { color: var(--bad); }
+  .pop.double { font-size: 28px; }
+  .pop.small { font-size: 14px; white-space: nowrap; }
+  .box.combo .value { color: var(--muted); }
+  .box.combo.on { border-color: var(--mood); background: color-mix(in srgb, var(--mood) 18%, var(--surface)); }
+  .box.combo.on .value { color: var(--mood); }
+  .box.combo.on .label { color: var(--text); font-weight: 700; }
+  .box.combo.bump { animation: shake .3s; }
   @keyframes rise {
     from { opacity: 1; transform: translate(-50%, 0) scale(1.2); }
     to   { opacity: 0; transform: translate(-50%, -36px) scale(1); }
@@ -335,6 +342,7 @@
   <div class="hud">
     <div class="box"><div class="label">점수</div><div class="value" id="score">0</div></div>
     <div class="box"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
+    <div class="box combo" id="comboBox"><div class="label" id="comboLabel">콤보</div><div class="value" id="combo">0</div></div>
   </div>
   <div class="timebar"><div id="bar"></div></div>
 
@@ -417,8 +425,12 @@
   const $ = id => document.getElementById(id);
   const board = $('board'), scoreEl = $('score'), timeEl = $('time'), bar = $('bar');
   const overlay = $('overlay'), card = $('card'), fill = $('fill');
+  const comboEl = $('combo'), comboBox = $('comboBox'), comboLabel = $('comboLabel');
 
   let mood = MOODS[0], decoys = [];
+  const COMBO_START = 3;   // 연속 3번 맞힌 다음부터
+  const COMBO_POINTS = 2;  // 한 번에 2점
+  let combo = 0, maxCombo = 0;
   let score = 0, good = 0, bad = 0, playing = false, startAt = 0, rafId = 0, spawnTimer = 0;
   const holes = [], hideTimers = new Array(HOLES).fill(0), holeItem = new Array(HOLES).fill(null);
 
@@ -481,18 +493,41 @@
     setTimeout(() => p.remove(), 600);
   }
 
+  function setCombo(n) {
+    combo = n;
+    maxCombo = Math.max(maxCombo, combo);
+    comboEl.textContent = combo;
+    const on = combo >= COMBO_START;
+    comboBox.classList.toggle('on', on);
+    comboLabel.textContent = on ? '🔥 콤보 ×2' : '콤보';
+  }
+
+  function breakCombo(h) {
+    if (combo > 0) {
+      popText(h, '콤보 끊김', 'minus small');
+      comboBox.classList.remove('bump'); void comboBox.offsetWidth; comboBox.classList.add('bump');
+    }
+    setCombo(0);
+  }
+
   function tap(i) {
     const h = holes[i], it = holeItem[i];
-    if (!playing || !it || !h.classList.contains('up') || h.classList.contains('hit')) return;
+    if (!playing) return;
+    // 빈 구멍(아무것도 안 올라온 잔)을 누르면 콤보 초기화
+    if (!it || !h.classList.contains('up')) { breakCombo(h); return; }
+    if (h.classList.contains('hit')) return;
     h.classList.add('hit');
     if (it.good) {
-      score++; good++;
+      const pts = combo >= COMBO_START ? COMBO_POINTS : 1;  // 4번째 연속 정답부터 2점
+      score += pts; good++;
+      setCombo(combo + 1);
       h.classList.add('good');
-      popText(h, '+1', 'plus');
+      popText(h, '+' + pts, pts > 1 ? 'plus double' : 'plus');
       tone(880, 1320, 0.09, 'sine');
       if (navigator.vibrate) navigator.vibrate(20);
     } else {
       score = Math.max(0, score - 1); bad++;
+      setCombo(0);
       h.classList.add('bad');
       popText(h, '−1', 'minus');
       tone(220, 110, 0.18, 'square');
@@ -544,6 +579,7 @@
 
   function start() {
     score = good = bad = 0;
+    maxCombo = 0; setCombo(0);
     scoreEl.textContent = 0;
     updateGlass();
     holes.forEach((_, i) => { clearTimeout(hideTimers[i]); hide(i); });
@@ -599,7 +635,7 @@
       <div class="result-ko">${mood.ko}</div>
       <div class="big" style="color:${mood.color}">${score}</div>
       <div class="grade">${grade(score)}</div>
-      <p>맞힌 재료 ${good}개 · 잘못 넣은 재료 ${bad}개</p>
+      <p>맞힌 재료 ${good}개 · 잘못 넣은 재료 ${bad}개 · 최고 콤보 ${maxCombo}</p>
       <div class="desc">
         <div class="base">${mood.base} 베이스 · ${mood.ing.map(icon).join(' ')}</div>
         ${mood.desc}
@@ -620,7 +656,7 @@
     card.innerHTML = `
       <div class="brand">MISSION CLEAR</div>
       <h2>🎉 쿠폰이 도착했어요!</h2>
-      <p>${mood.name} 칵테일을 <b style="color:${mood.color}">${score}점</b>으로 완성했어요</p>
+      <p>${mood.name} 칵테일을 <b style="color:${mood.color}">${score}점</b>으로 완성했어요<br>최고 콤보 ${maxCombo}</p>
       <div class="coupon" style="--c:${mood.color}">
         <div class="c-top">
           <div class="c-brand">MOOD COCKTAIL</div>
@@ -673,6 +709,8 @@
         🍸 잔에서 재료가 튀어나와요<br>
         <b>내 무드 레시피 재료</b>를 터치하면 <b>+1</b><br>
         다른 재료를 넣으면 <b>−1</b> · 시간은 <b>30초</b><br>
+        🔥 <b>연속 3번</b> 맞히면 그다음부터 <b>+2</b>씩<br>
+        빈 잔이나 다른 재료를 누르면 콤보가 끊겨요<br>
         🎟️ <b>20점 이상</b>이면 그 무드 <b>2,000원 쿠폰</b>!
       </div>
       <div class="btns">
