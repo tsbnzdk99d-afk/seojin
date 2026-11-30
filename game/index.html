@@ -430,6 +430,7 @@
   let mood = MOODS[0], decoys = [];
   const COMBO_START = 3;   // 연속 3번 맞힌 다음부터
   const COMBO_POINTS = 2;  // 한 번에 2점
+  const WRONG_PENALTY = 3; // 다른 재료를 누르면 깎이는 점수
   let combo = 0, maxCombo = 0;
   let score = 0, good = 0, bad = 0, playing = false, startAt = 0, rafId = 0, spawnTimer = 0;
   const holes = [], hideTimers = new Array(HOLES).fill(0), holeItem = new Array(HOLES).fill(null);
@@ -526,10 +527,10 @@
       tone(880, 1320, 0.09, 'sine');
       if (navigator.vibrate) navigator.vibrate(20);
     } else {
-      score = Math.max(0, score - 1); bad++;
+      score = Math.max(0, score - WRONG_PENALTY); bad++;  // 0점 아래로는 안 내려감
       setCombo(0);
       h.classList.add('bad');
-      popText(h, '−1', 'minus');
+      popText(h, '−' + WRONG_PENALTY, 'minus');
       tone(220, 110, 0.18, 'square');
       if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
       board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
@@ -708,7 +709,7 @@
       <div class="rules">
         🍸 잔에서 재료가 튀어나와요<br>
         <b>내 무드 레시피 재료</b>를 터치하면 <b>+1</b><br>
-        다른 재료를 넣으면 <b>−1</b> · 시간은 <b>30초</b><br>
+        다른 재료를 넣으면 <b>−3</b> (0점 아래로는 안 내려가요) · 시간은 <b>30초</b><br>
         🔥 <b>연속 3번</b> 맞히면 그다음부터 <b>+2</b>씩<br>
         빈 잔이나 다른 재료를 누르면 콤보가 끊겨요<br>
         🎟️ <b>20점 이상</b>이면 그 무드 <b>2,000원 쿠폰</b>!
