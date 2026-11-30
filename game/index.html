@@ -308,7 +308,7 @@
 
 
   .nudge { font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; }
-  .nudge b { color: var(--text); }
+  .nudge b { color: var(--text); white-space: nowrap; }
   .card p b { font-weight: 700; }
 
   /* 쿠폰 */
@@ -337,7 +337,17 @@
   .c-bottom { padding: 12px 12px 14px; }
   .c-mood { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; letter-spacing: .04em; }
   .c-mood .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .c-desc { font-size: 12px; color: var(--muted); margin: 3px 0 10px; }
+  .c-desc { font-size: 12px; color: var(--muted); margin: 3px 0 8px; }
+  .price { background: var(--bg); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
+  .p-kit { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .p-row { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 2px 0; }
+  .p-old { font-size: 15px; color: var(--muted); text-decoration: line-through; }
+  .p-arrow { color: var(--muted); }
+  .p-new { font-size: 26px; font-weight: 800; color: var(--c); font-variant-numeric: tabular-nums; }
+  .p-new small { font-size: 15px; margin-left: 1px; }
+  .p-note { font-size: 12px; }
+  .p-note b { color: var(--c); }
+  .coupon.tier-master .p-new { color: #ead48a; }
   .c-code {
     font-family: ui-monospace, Menlo, monospace;
     font-size: 17px; font-weight: 700; letter-spacing: .06em;
@@ -508,6 +518,9 @@
     { min: 40, amt: 3000, name: 'MASTER', title: '마스터 바텐더 쿠폰', emoji: '🏆' }
   ];
   const HOME_URL = 'https://tsbnzdk99d-afk.github.io/seojin/';  // 결과 화면 '홈페이지 가기' 주소
+  // 쿠폰을 쓸 상품: 사이트의 MOOD SINGLE 키트 (무드 1종, 모든 무드 같은 가격)
+  const KIT_NAME = 'MOOD SINGLE 키트';
+  const KIT_PRICE = 19900;
   const COUPON_SCORE = TIERS[0].min;
   const tierOf = s => TIERS.filter(t => s >= t.min).pop() || null;
   const nextTier = s => TIERS.find(t => s < t.min) || null;
@@ -860,11 +873,20 @@
         <div class="c-bottom">
           <div class="c-mood"><i class="dot" style="background:${mood.color}"></i>${mood.name} · ${mood.ko}</div>
           <div class="c-desc">${mood.base} 베이스 ${mood.ing.map(icon).join(' ')} 무드 키트 전용</div>
+          <div class="price">
+            <div class="p-kit">${mood.name} ${KIT_NAME}</div>
+            <div class="p-row">
+              <span class="p-old">${won(KIT_PRICE)}원</span>
+              <span class="p-arrow">→</span>
+              <span class="p-new">${won(KIT_PRICE - tier.amt)}<small>원</small></span>
+            </div>
+            <div class="p-note">이 쿠폰으로 <b>${won(KIT_PRICE - tier.amt)}원</b>에 구매할 수 있어요</div>
+          </div>
           <div class="c-code" id="code">${code}</div>
           <button class="copy" id="copy">쿠폰 코드 복사</button>
         </div>
       </div>
-      ${next ? `<div class="nudge">${next.emoji} <b>${next.min - score}점</b> 더 모으면 <b>${won(next.amt)}원</b> ${next.title}!</div>`
+      ${next ? `<div class="nudge">${next.emoji} <b>${next.min - score}점</b> 더 모으면 <b>${won(next.amt)}원</b> ${next.title} · <b>${won(KIT_PRICE - next.amt)}원</b>에 구매!</div>`
              : `<div class="nudge">🏆 최고 등급 쿠폰이에요!</div>`}
       <div class="best">${bestLine(isNew, best)}</div>
       ${submitBox()}
