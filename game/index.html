@@ -191,6 +191,41 @@
   .pop.plus { color: var(--mood); }
   .pop.minus { color: var(--bad); }
   .pop.double { font-size: 28px; }
+  /* 맞힐 때 흔들림 */
+  .hole.good .bubble { animation: wobble .38s ease-out; }
+  @keyframes wobble {
+    0%   { transform: scale(1.18) rotate(0); }
+    25%  { transform: scale(1.1) rotate(-14deg); }
+    50%  { transform: scale(1.05) rotate(11deg); }
+    75%  { transform: scale(1) rotate(-6deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .box.bump-good { animation: bumpGood .25s ease-out; }
+  @keyframes bumpGood { 40% { transform: scale(1.08) rotate(-2deg); } 70% { transform: scale(1.04) rotate(2deg); } }
+
+  /* 소리 버튼 (항상 맨 위에) */
+  button.sound {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    right: 12px;
+    z-index: 20;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--divider);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+  button.sound[aria-pressed="true"] { opacity: .75; }
+
+  /* 최고 기록 */
+  .bestline { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .bestline.new { color: #ead48a; }
+  .phone-best { font-size: 13px; color: var(--muted); margin: -2px 0 2px; }
+  .phone-best b { color: #ead48a; }
+  .mbtn .mb { margin-left: auto; font-size: 11px; color: #ead48a; font-weight: 600; white-space: nowrap; }
   .pop.small { font-size: 14px; white-space: nowrap; }
   .box.combo .value { color: var(--muted); }
   .box.combo.on { border-color: var(--mood); background: color-mix(in srgb, var(--mood) 18%, var(--surface)); }
@@ -213,7 +248,7 @@
     align-items: center;
     justify-content: center;
     z-index: 10;
-    padding: 16px;
+    padding: max(60px, calc(env(safe-area-inset-top) + 56px)) 16px 16px;  /* 소리 버튼과 겹치지 않게 */
   }
   .overlay.hidden { display: none; }
   .card {
@@ -334,6 +369,7 @@
 </head>
 <body>
 <div class="wrap">
+  <button class="sound" id="sound" type="button" aria-label="소리 끄기" aria-pressed="false">🔊</button>
   <header>
     <div class="brand">MOOD COCKTAIL</div>
     <h1>MOOD <span>SHAKER</span></h1>
@@ -349,7 +385,7 @@
   <div class="recipe">
     <div class="info">
       <div class="mname" id="mname">LOVE<small>설렘</small></div>
-      <div class="hint">이 재료만 잡으세요!</div>
+      <div class="hint">이 재료만 잡으세요! <span class="bestline" id="bestline"></span></div>
       <div class="chips" id="chips"></div>
     </div>
     <div class="glass">
@@ -461,7 +497,21 @@
     decoys = ALL_ING.filter(n => !m.ing.includes(n) && !goodIcons.has(icon(n)));
     store.set('mood-shaker-last', m.id);
     updateGlass();
+    renderBest();
   }
+
+  // 레시피 카드의 '최고 기록' (게임 중 넘어서면 신기록 표시)
+  function renderBest() {
+    const el = $('bestline'), best = bestOf(mood.id);
+    if (playing && score > best) {
+      el.textContent = '🎉 신기록!';
+      el.classList.add('new');
+    } else {
+      el.textContent = best ? `· 🏆 최고 ${best}점` : '';
+      el.classList.remove('new');
+    }
+  }
+  const phoneBest = () => MOODS.reduce((a, m) => bestOf(m.id) > a.s ? { s: bestOf(m.id), m } : a, { s: 0, m: null });
 
   function updateGlass() {
     const r = Math.max(0, Math.min(1, score / FULL_GLASS));
@@ -471,19 +521,44 @@
   }
 
   // 효과음
-  let audio;
-  function tone(f1, f2, dur, type) {
+  // 소리 켜기/끄기 (이 휴대폰에 기억)
+  let audio, muted = store.get('mood-shaker-muted') === '1';
+  const soundBtn = $('sound');
+  function renderSound() {
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    soundBtn.setAttribute('aria-pressed', muted);
+    soundBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+  soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    store.set('mood-shaker-muted', muted ? '1' : '0');
+    renderSound();
+    if (!muted) clink(0);   // 켰을 때 확인용 소리
+  });
+  renderSound();
+
+  function tone(f1, f2, dur, type, vol = 0.14, delay = 0) {
+    if (muted) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      if (audio.state === 'suspended') audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + delay;
       o.type = type;
       o.frequency.setValueAtTime(f1, t);
       o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-      g.gain.setValueAtTime(0.14, t);
+      g.gain.setValueAtTime(0.0001, audio.currentTime);
+      g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       o.connect(g).connect(audio.destination);
-      o.start(); o.stop(t + dur);
+      o.start(t); o.stop(t + dur);
     } catch {}
+  }
+
+  // 맞혔을 때: 잔 부딪히는 '쨍' 소리 (콤보가 높을수록 음이 올라감)
+  function clink(c) {
+    const up = Math.pow(2, Math.min(c, 8) / 12);   // 콤보마다 반음씩
+    tone(1568 * up, 1500 * up, 0.22, 'sine', 0.13);
+    tone(2349 * up, 2300 * up, 0.18, 'triangle', 0.06, 0.03);
   }
 
   function popText(h, text, cls) {
@@ -524,8 +599,10 @@
       setCombo(combo + 1);
       h.classList.add('good');
       popText(h, '+' + pts, pts > 1 ? 'plus double' : 'plus');
-      tone(880, 1320, 0.09, 'sine');
-      if (navigator.vibrate) navigator.vibrate(20);
+      clink(combo);
+      if (navigator.vibrate) navigator.vibrate(35);
+      const sb = scoreEl.parentElement;
+      sb.classList.remove('bump-good'); void sb.offsetWidth; sb.classList.add('bump-good');
     } else {
       score = Math.max(0, score - WRONG_PENALTY); bad++;  // 0점 아래로는 안 내려감
       setCombo(0);
@@ -537,6 +614,7 @@
     }
     scoreEl.textContent = score;
     updateGlass();
+    renderBest();
     clearTimeout(hideTimers[i]);
     hideTimers[i] = setTimeout(() => hide(i), 250);
   }
@@ -582,6 +660,7 @@
     score = good = bad = 0;
     maxCombo = 0; setCombo(0);
     scoreEl.textContent = 0;
+    renderBest();
     updateGlass();
     holes.forEach((_, i) => { clearTimeout(hideTimers[i]); hide(i); });
     overlay.classList.add('hidden');
@@ -610,6 +689,7 @@
     const best = bestOf(mood.id);
     const isNew = score > best;
     if (isNew) store.set('mood-shaker-best-' + mood.id, score);
+    renderBest();
 
     if (score >= COUPON_SCORE) showCoupon(isNew, best);
     else showResult(isNew, best);
@@ -690,20 +770,23 @@
       }
     });
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
-    tone(660, 1320, 0.25, 'sine');
+    clink(0); tone(1047, 2093, 0.3, 'sine', 0.1, 0.12);
     bindButtons();
   }
 
   function showPicker() {
     let sel = mood;
+    const pb = phoneBest();
     card.innerHTML = `
       <div class="brand">MOOD COCKTAIL</div>
       <h2>오늘 당신의 기분은?</h2>
+      ${pb.m ? `<div class="phone-best">📱 이 휴대폰 최고 기록 <b>${pb.s}점</b> · ${pb.m.name}</div>` : ''}
       <div class="moods" id="moods">
         ${MOODS.map(m => `
           <button class="mbtn" data-id="${m.id}" style="--c:${m.color}" aria-pressed="${m.id === sel.id}">
             <i class="dot" style="background:${m.color}"></i>
             <div><b>${m.name}</b><br><span>${m.ko}</span></div>
+            ${bestOf(m.id) ? `<span class="mb">🏆 ${bestOf(m.id)}</span>` : ''}
           </button>`).join('')}
       </div>
       <div class="rules">
