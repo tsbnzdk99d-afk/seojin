@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<title>안양 무드 스테이 · 15초 홍보 영상</title>
+<!-- 한글 폰트: Pretendard (못 불러오면 기기 기본 한글 폰트로 대체) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* ───────── 색상 (어두운 배경 + 강한 대비) ───────── */
+  :root {
+    --bg: #07080f;
+    --white: #ffffff;
+    --yellow: #ffd23f;
+    --pink: #ff5c8a;
+    --mint: #3ee8c4;
+    --violet: #9184d9; /* 홈페이지 포인트 색 */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #000;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    word-break: keep-all;
+  }
+
+  /* ───────── 16:9 화면 (창 크기에 맞춰 꽉 차게) ─────────
+     글자 크기는 em 단위 → 화면 폭의 1% = 1em (스크립트가 맞춰 줌) */
+  .stage {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background:
+      radial-gradient(60% 70% at 50% 50%, #161a3a 0%, var(--bg) 70%);
+    color: var(--white);
+    overflow: hidden;
+    font-size: 1vw; /* 스크립트가 정확한 값으로 바꿈 */
+  }
+
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    opacity: 0;
+  }
+
+  .big   { font-weight: 900; line-height: 1.05; letter-spacing: -0.04em; }
+  .label { font-weight: 800; letter-spacing: 0.3em; font-size: 2.2em; }
+
+  /* ═════════ 0~2초 : 제목이 쾅 ═════════ */
+  .s1 .t1 { font-size: 12em; }
+  .s1 .t2 { font-size: 7em; color: var(--yellow); margin-top: 0.1em; }
+  .play .s1 { animation: slam 2s linear 0s forwards; }
+  @keyframes slam {
+    0%   { opacity: 1; transform: scale(3.2); filter: blur(1.2em); }
+    11%  { opacity: 1; transform: scale(0.94); filter: blur(0); }
+    16%  { transform: scale(1.04); }
+    22%  { transform: scale(1); }
+    88%  { opacity: 1; transform: scale(1.03); }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+
+  /* 쾅! 순간 하얀 번쩍임 + 화면 흔들림 */
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
+  .play .flash { animation: flash 2s linear 0s; }
+  @keyframes flash { 0%, 9% { opacity: 0; } 11% { opacity: 0.85; } 20%, 100% { opacity: 0; } }
+
+  .shaker { position: absolute; inset: 0; }
+  .play .shaker { animation: quake 2s linear 0s; }
+  @keyframes quake {
+    0%, 10% { transform: none; }
+    12% { transform: translate(-1.2em, 0.8em); }
+    14% { transform: translate(1em, -0.9em); }
+    16% { transform: translate(-0.7em, -0.5em); }
+    18% { transform: translate(0.5em, 0.6em); }
+    20% { transform: translate(-0.2em, 0.2em); }
+    22%, 100% { transform: none; }
+  }
+
+  /* ═════════ 2~8초 : 추천 장소 3곳 ═════════ */
+  /* 2.00~2.75초 : "추천 장소" 안내 */
+  .s2a .label { color: var(--yellow); }
+  .s2a .big { font-size: 9em; }
+  .play .s2a { animation: wipeIn 0.75s ease-out 2s forwards; }
+  @keyframes wipeIn {
+    0%   { opacity: 0; transform: translateY(30%); }
+    25%  { opacity: 1; transform: translateY(0); }
+    80%  { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-20%); }
+  }
+
+  .place .num  { font-size: 3em; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 0.4em; }
+  .place .name { font-size: 13.5em; }
+  .p1 .num { color: var(--mint); }
+  .p2 .num { color: var(--pink); }
+  .p3 .num { color: var(--yellow); }
+  .p1 .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--mint) 55%, transparent); }
+  .p2 .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--pink) 55%, transparent); }
+  .p3 .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--yellow) 55%, transparent); }
+
+  /* 장소 1 (2.75~4.25초) : 확대 */
+  .play .p1 { animation: zoom 1.5s cubic-bezier(.2,.8,.2,1) 2.75s forwards; }
+  @keyframes zoom {
+    0%   { opacity: 0; transform: scale(0.2); }
+    14%  { opacity: 1; transform: scale(1.12); }
+    24%  { transform: scale(1); }
+    84%  { opacity: 1; transform: scale(1.04); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+
+  /* 장소 2 (4.25~5.75초) : 슬라이드 */
+  .play .p2 { animation: slide 1.5s ease-out 4.25s forwards; }
+  @keyframes slide {
+    0%   { opacity: 1; transform: translateX(-110%) skewX(-18deg); }
+    14%  { transform: translateX(5%) skewX(6deg); }
+    22%  { transform: translateX(0) skewX(0); }
+    84%  { opacity: 1; transform: translateX(0); }
+    100% { opacity: 1; transform: translateX(110%) skewX(-18deg); }
+  }
+
+  /* 장소 3 (5.75~7.25초) : 살짝 흔들림 */
+  .play .p3 { animation: wobble 1.5s linear 5.75s forwards; }
+  @keyframes wobble {
+    0%   { opacity: 0; transform: scale(1.3); }
+    8%   { opacity: 1; transform: scale(1); }
+    14%  { transform: translateX(-0.8em) rotate(-2deg); }
+    20%  { transform: translateX(0.8em) rotate(2deg); }
+    26%  { transform: translateX(-0.5em) rotate(-1deg); }
+    32%  { transform: translateX(0.4em) rotate(1deg); }
+    38%  { transform: none; }
+    84%  { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-15%); }
+  }
+
+  /* 7.25~8초 : 세 곳 한 번에 */
+  .s2z { gap: 0.3em; }
+  .s2z .big { font-size: 7em; }
+  .s2z .a { color: var(--mint); } .s2z .b { color: var(--pink); } .s2z .c { color: var(--yellow); }
+  .play .s2z { animation: show 0.75s linear 7.25s forwards; }
+  .s2z .big { opacity: 0; }
+  .play .s2z .a { animation: pop 0.75s ease-out 7.25s forwards; }
+  .play .s2z .b { animation: pop 0.75s ease-out 7.35s forwards; }
+  .play .s2z .c { animation: pop 0.75s ease-out 7.45s forwards; }
+  @keyframes show { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes pop  { 0% { opacity: 0; transform: translateX(-30%); } 25%, 100% { opacity: 1; transform: none; } }
+
+  /* ═════════ 8~12초 : 숫자 카운트업 ═════════ */
+  .s3 .label { color: var(--yellow); }
+  .s3 .count { font-size: 17em; font-variant-numeric: tabular-nums; margin: 0.05em 0; }
+  .s3 .count small { font-size: 0.45em; margin-left: 0.08em; }
+  .s3 .ex {
+    font-size: 2.6em; font-weight: 800; color: var(--bg); background: var(--yellow);
+    padding: 0.15em 0.7em; border-radius: 0.4em;
+  }
+  .play .s3 { animation: countScene 4s linear 8s forwards; }
+  @keyframes countScene {
+    0%   { opacity: 0; transform: scale(0.85); }
+    6%   { opacity: 1; transform: scale(1); }
+    94%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.1); }
+  }
+  .s3 .count.done { animation: punch 0.35s ease-out; color: var(--yellow); }
+  @keyframes punch { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+  /* ═════════ 12~15초 : "지금 떠나세요" + 주소 (끝까지 남음) ═════════ */
+  .s4 .go  { font-size: 14em; }
+  .s4 .go span { color: var(--pink); }
+  .s4 .url {
+    margin-top: 0.8em; font-size: 3.4em; font-weight: 800; letter-spacing: 0.01em;
+    color: var(--bg); background: var(--white);
+    padding: 0.25em 0.8em; border-radius: 0.35em;
+    opacity: 0;
+  }
+  .s4 .sub { margin-top: 1em; font-size: 2.2em; font-weight: 700; color: var(--violet); letter-spacing: 0.3em; opacity: 0; }
+  .play .s4 { animation: finale 3s cubic-bezier(.2,.8,.2,1) 12s forwards; }
+  @keyframes finale {
+    0%   { opacity: 0; transform: scale(2); filter: blur(0.8em); }
+    15%  { opacity: 1; transform: scale(0.97); filter: blur(0); }
+    22%  { transform: scale(1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .play .s4 .url { animation: rise 0.6s ease-out 12.8s forwards; }
+  .play .s4 .sub { animation: rise 0.6s ease-out 13.2s forwards; }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(40%); } 100% { opacity: 1; transform: none; } }
+
+  /* ───────── 진행 막대 + 다시보기 버튼 ───────── */
+  .bar { position: absolute; left: 0; bottom: 0; height: 0.45em; width: 0; background: var(--yellow); z-index: 6; }
+  .play .bar { animation: bar 15s linear forwards; }
+  @keyframes bar { to { width: 100%; } }
+
+  .replay {
+    position: fixed; right: 20px; bottom: 20px; z-index: 10;
+    font-family: inherit; font-size: 16px; font-weight: 800;
+    color: var(--bg); background: var(--yellow);
+    border: 0; border-radius: 999px; padding: 12px 22px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    transition: transform .15s ease;
+  }
+  .replay:hover { transform: scale(1.06); }
+  .replay:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="shaker">
+
+    <!-- 0~2초 : 제목 -->
+    <div class="scene s1">
+      <div class="big t1">안양 무드 스테이</div>
+      <div class="big t2">1박 2일</div>
+    </div>
+
+    <!-- 2~2.75초 : 안내 -->
+    <div class="scene s2a">
+      <div class="label">PLACES</div>
+      <div class="big">추천 장소 3곳</div>
+    </div>
+
+    <!-- 2.75~7.25초 : 장소 3곳 (각 1.5초) -->
+    <div class="scene place p1"><div class="num">01</div><div class="big name">안양예술공원</div></div>
+    <div class="scene place p2"><div class="num">02</div><div class="big name">안양1번가</div></div>
+    <div class="scene place p3"><div class="num">03</div><div class="big name">평촌중앙공원</div></div>
+
+    <!-- 7.25~8초 : 세 곳 한 번에 -->
+    <div class="scene s2z">
+      <div class="big a">안양예술공원</div>
+      <div class="big b">안양1번가</div>
+      <div class="big c">평촌중앙공원</div>
+    </div>
+
+    <!-- 8~12초 : 예상 비용 카운트업 (tour.html의 예시 금액) -->
+    <div class="scene s3">
+      <div class="label">2인 예상 비용</div>
+      <div class="big count" id="count">0<small>원</small></div>
+      <div class="ex">예시 금액 · 실제 가격 아님</div>
+    </div>
+
+    <!-- 12~15초 : 마무리 -->
+    <div class="scene s4">
+      <div class="big go">지금 <span>떠나세요</span></div>
+      <div class="url" id="url"></div>
+      <div class="sub">MOOD COCKTAIL</div>
+    </div>
+
+  </div>
+  <div class="flash"></div>
+  <div class="bar"></div>
+</div>
+
+<button class="replay" id="replay" type="button">↻ 다시보기</button>
+
+<script>
+  /* ───── 여기만 바꾸면 돼요 ───── */
+  // 마지막 장면에 나오는 홈페이지 주소
+  const HOME_URL = 'tsbnzdk99d-afk.github.io/seojin';
+  // 카운트업 숫자 (tour.html의 "2인 예상 비용 합계 · 예시"와 같은 값)
+  const COUNT_TO = 260000;
+  /* ─────────────────────────── */
+
+  const stage = document.getElementById('stage');
+  const countEl = document.getElementById('count');
+  document.getElementById('url').textContent = HOME_URL;
+
+  // 1) 16:9 화면 크기에 맞춰 글자 크기 조절 (화면 폭의 1% = 1em)
+  function fit() { stage.style.fontSize = (stage.clientWidth / 100) + 'px'; }
+  window.addEventListener('resize', fit);
+  fit();
+
+  // 2) 카운트업 (8.3초에 시작 → 2.7초 동안 0에서 목표 숫자까지)
+  let timers = [];
+  let raf = 0;
+  function setCount(n) { countEl.innerHTML = n.toLocaleString('ko-KR') + '<small>원</small>'; }
+  function countUp() {
+    const start = performance.now();
+    const dur = 2700;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 4);            // 처음엔 빠르게, 끝에서 천천히
+      setCount(Math.round(COUNT_TO * eased / 1000) * 1000);
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else { setCount(COUNT_TO); countEl.classList.add('done'); }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  // 3) 재생 (처음부터)
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    cancelAnimationFrame(raf);
+    countEl.classList.remove('done');
+    setCount(0);
+    stage.classList.remove('play');
+    void stage.offsetWidth;                           // 애니메이션 리셋
+    stage.classList.add('play');
+    timers.push(setTimeout(countUp, 8300));
+  }
+
+  document.getElementById('replay').addEventListener('click', play);
+
+  // 4) 페이지를 열면 자동 재생 (폰트가 준비되면 시작, 최대 1.5초 기다림)
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]).then(play);
+</script>
+</body>
+</html>
