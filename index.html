@@ -2333,6 +2333,19 @@ label.btn:has(+ input.sr-only:focus-visible) { outline: 2px solid var(--color-ac
 .navlink::after { content: ""; position: absolute; left: 50%; right: 50%; bottom: 2px; height: 1px; background: var(--color-accent); transition: left .3s ease, right .3s ease; }
 .navlink[aria-current="page"]::after { left: 0; right: 0; }
 .navlink:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 2px; }
+/* 휴대폰·좁은 화면: 메뉴를 로고 아래 두 번째 줄로 내리고, 옆으로 밀어서 보게 */
+@media (max-width: 720px) {
+  .nav { flex-wrap: wrap; gap: 2px 8px; padding-top: 10px !important; padding-bottom: 0 !important; padding-inline: 16px !important; }
+  .nav-brand { margin-right: auto !important; font-size: 14px; letter-spacing: 0.06em !important; }
+  .nav > .btn { padding: 6px 9px; font-size: 12px; gap: 6px !important; }
+  .nav > .btn img.avatar { width: 18px !important; height: 18px !important; }
+  .navlinks { order: 10; flex: 1 1 100%; justify-content: flex-start; gap: 20px; padding: 2px 0 4px;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .navlink { font-size: 14px; padding: 8px 0; }
+}
+@media (max-width: 380px) {
+  .nav > a.btn > span:last-child { display: none; } /* 아주 좁은 폰: 스토어 버튼은 N 아이콘만 */
+}
 .brandbtn { background: none; border: 0; padding: 0; color: var(--color-text); cursor: pointer; font-size: 18px; }
 .tile { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 230px; padding: 28px; border-radius: var(--radius-lg); border: 1px solid var(--color-divider); transition: transform .35s ease, border-color .35s ease; }
 .tile:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--color-accent) 60%, transparent); }
@@ -2398,7 +2411,7 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
       <a class="navlink" href="tour.html">✈️ 여행</a>
       <a class="navlink" href="#founder">Founder</a>
     </div>
-    <a href="{{ storeUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="display: flex; gap: 8px; align-items: center; white-space: nowrap; border-color: #03c75a; color: var(--color-text);">
+    <a href="{{ storeUrl }}" target="_blank" rel="noopener noreferrer" aria-label="네이버 스마트스토어" class="btn btn-secondary" style="display: flex; gap: 8px; align-items: center; white-space: nowrap; border-color: #03c75a; color: var(--color-text);">
       <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 4px; background: #03c75a; color: #fff; font-size: 11px; font-weight: 700; line-height: 1;">N</span>
       <span style="white-space: nowrap;">스토어</span>
     </a>
