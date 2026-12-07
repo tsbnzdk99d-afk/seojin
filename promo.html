@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080f">
-<title>안양 무드 스테이 · 15초 홍보 영상</title>
+<title>강릉 무드 트립 · 15초 홍보 영상</title>
 <!-- 한글 폰트: Pretendard (못 불러오면 기기 기본 한글 폰트로 대체) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -16,6 +16,11 @@
     --pink: #ff5c8a;
     --mint: #3ee8c4;
     --violet: #9184d9; /* 홈페이지 포인트 색 */
+    /* 홈페이지 무드 색 */
+    --love: #f2a0b4;
+    --dreamy: #f7c59f;
+    --tender: #a9c8e8;
+    --moonlight: #6c7bd9;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,7 +57,8 @@
   .label { font-weight: 800; letter-spacing: 0.3em; font-size: 2.2em; }
 
   /* ═════════ 0~2초 : 제목이 쾅 ═════════ */
-  .s1 .t1 { font-size: 12em; }
+  .s1 .t1 { font-size: 12.5em; }
+  .s1 .t3 { font-size: 2.6em; font-weight: 800; letter-spacing: 0.3em; color: var(--love); margin-bottom: 0.6em; }
   .s1 .t2 { font-size: 7em; color: var(--yellow); margin-top: 0.1em; }
   .play .s1 { animation: slam 2s linear 0s forwards; }
   @keyframes slam {
@@ -95,12 +101,11 @@
 
   .place .num  { font-size: 3em; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 0.4em; }
   .place .name { font-size: 13.5em; }
-  .p1 .num { color: var(--mint); }
-  .p2 .num { color: var(--pink); }
-  .p3 .num { color: var(--yellow); }
-  .p1 .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--mint) 55%, transparent); }
-  .p2 .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--pink) 55%, transparent); }
-  .p3 .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--yellow) 55%, transparent); }
+  .place .name.two { font-size: 11em; line-height: 1; }
+  .place .mood { margin-top: 0.5em; font-size: 3.4em; font-weight: 800; letter-spacing: 0.04em; color: var(--bg); background: var(--c); padding: 0.12em 0.6em; border-radius: 0.3em; }
+  .p1 { --c: var(--love); } .p2 { --c: var(--dreamy); } .p3 { --c: var(--tender); }
+  .place .num { color: var(--c); }
+  .place .name { text-shadow: 0 0 0.25em color-mix(in srgb, var(--c) 55%, transparent); }
 
   /* 장소 1 (2.75~4.25초) : 확대 */
   .play .p1 { animation: zoom 1.5s cubic-bezier(.2,.8,.2,1) 2.75s forwards; }
@@ -139,7 +144,7 @@
   /* 7.25~8초 : 세 곳 한 번에 */
   .s2z { gap: 0.3em; }
   .s2z .big { font-size: 7em; }
-  .s2z .a { color: var(--mint); } .s2z .b { color: var(--pink); } .s2z .c { color: var(--yellow); }
+  .s2z .a { color: var(--love); } .s2z .b { color: var(--dreamy); } .s2z .c { color: var(--tender); }
   .play .s2z { animation: show 0.75s linear 7.25s forwards; }
   .s2z .big { opacity: 0; }
   .play .s2z .a { animation: pop 0.75s ease-out 7.25s forwards; }
@@ -150,7 +155,7 @@
 
   /* ═════════ 8~12초 : 숫자 카운트업 ═════════ */
   .s3 .label { color: var(--yellow); }
-  .s3 .count { font-size: 17em; font-variant-numeric: tabular-nums; margin: 0.05em 0; }
+  .s3 .count { font-size: 16em; font-variant-numeric: tabular-nums; margin: 0.05em 0; }
   .s3 .count small { font-size: 0.45em; margin-left: 0.08em; }
   .s3 .ex {
     font-size: 2.6em; font-weight: 800; color: var(--bg); background: var(--yellow);
@@ -168,7 +173,8 @@
 
   /* ═════════ 12~15초 : "지금 떠나세요" + 주소 (끝까지 남음) ═════════ */
   .s4 .go  { font-size: 14em; }
-  .s4 .go span { color: var(--pink); }
+  .s4 .go span { color: var(--love); }
+  .s4 .tagline { font-size: 3.6em; font-weight: 800; color: var(--dreamy); margin-bottom: 0.3em; opacity: 0; }
   .s4 .url {
     margin-top: 0.8em; font-size: 3.4em; font-weight: 800; letter-spacing: 0.01em;
     color: var(--bg); background: var(--white);
@@ -183,6 +189,7 @@
     22%  { transform: scale(1); }
     100% { opacity: 1; transform: scale(1); }
   }
+  .play .s4 .tagline { animation: rise 0.5s ease-out 12.5s forwards; }
   .play .s4 .url { animation: rise 0.6s ease-out 12.8s forwards; }
   .play .s4 .sub { animation: rise 0.6s ease-out 13.2s forwards; }
   @keyframes rise { 0% { opacity: 0; transform: translateY(40%); } 100% { opacity: 1; transform: none; } }
@@ -211,7 +218,8 @@
 
     <!-- 0~2초 : 제목 -->
     <div class="scene s1">
-      <div class="big t1">안양 무드 스테이</div>
+      <div class="t3">MOOD TRIP · 커플 여행</div>
+      <div class="big t1">강릉 무드 트립</div>
       <div class="big t2">1박 2일</div>
     </div>
 
@@ -222,26 +230,27 @@
     </div>
 
     <!-- 2.75~7.25초 : 장소 3곳 (각 1.5초) -->
-    <div class="scene place p1"><div class="num">01</div><div class="big name">안양예술공원</div></div>
-    <div class="scene place p2"><div class="num">02</div><div class="big name">안양1번가</div></div>
-    <div class="scene place p3"><div class="num">03</div><div class="big name">평촌중앙공원</div></div>
+    <div class="scene place p1"><div class="num">01</div><div class="big name">경포해변</div><div class="mood">LOVE 설렘</div></div>
+    <div class="scene place p2"><div class="num">02</div><div class="big name two">안목해변<br>커피거리</div><div class="mood">DREAMY 몽글함</div></div>
+    <div class="scene place p3"><div class="num">03</div><div class="big name">오죽헌</div><div class="mood">TENDER 다정함</div></div>
 
     <!-- 7.25~8초 : 세 곳 한 번에 -->
     <div class="scene s2z">
-      <div class="big a">안양예술공원</div>
-      <div class="big b">안양1번가</div>
-      <div class="big c">평촌중앙공원</div>
+      <div class="big a">경포해변</div>
+      <div class="big b">안목해변 커피거리</div>
+      <div class="big c">오죽헌</div>
     </div>
 
     <!-- 8~12초 : 예상 비용 카운트업 (tour.html의 예시 금액) -->
     <div class="scene s3">
-      <div class="label">2인 예상 비용</div>
+      <div class="label">2인 예상 비용 · 무드 키트 포함</div>
       <div class="big count" id="count">0<small>원</small></div>
-      <div class="ex">예시 금액 · 실제 가격 아님</div>
+      <div class="ex">예시 금액 · 키트(36,900원)만 홈페이지 가격</div>
     </div>
 
     <!-- 12~15초 : 마무리 -->
     <div class="scene s4">
+      <div class="tagline">둘의 무드를 담아서</div>
       <div class="big go">지금 <span>떠나세요</span></div>
       <div class="url" id="url"></div>
       <div class="sub">MOOD COCKTAIL</div>
@@ -259,7 +268,7 @@
   // 마지막 장면에 나오는 홈페이지 주소
   const HOME_URL = 'tsbnzdk99d-afk.github.io/seojin';
   // 카운트업 숫자 (tour.html의 "2인 예상 비용 합계 · 예시"와 같은 값)
-  const COUNT_TO = 260000;
+  const COUNT_TO = 441900;
   /* ─────────────────────────── */
 
   const stage = document.getElementById('stage');
