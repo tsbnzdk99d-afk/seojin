@@ -2269,6 +2269,7 @@ label.btn:has(+ input.sr-only:focus-visible) { outline: 2px solid var(--color-ac
 .ai-dot { width: 30px; height: 30px; flex: none; border-radius: 50%; background: conic-gradient(from 90deg, #f2a0b4, #b7a3ea, #6c7bd9, #4dd0b0, #f5a65b, #f2a0b4); }
 .ai-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .ai-msg { max-width: 90%; display: flex; flex-direction: column; gap: 8px; }
+.ai-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .ai-msg[data-role="bot"] { align-self: flex-start; }
 .ai-msg[data-role="me"] { align-self: flex-end; }
 .ai-msg p { margin: 0; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 21px; }
@@ -3262,7 +3263,7 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
     <div class="ai-panel view" role="dialog" aria-label="AI 무드 바텐더">
       <div class="ai-head">
         <span class="ai-dot" aria-hidden="true"></span>
-        <div style="flex: 1; min-width: 0;"><b>무드 바텐더</b><span>오늘의 기분으로 무드를 골라 드려요 · AI</span></div>
+        <div style="flex: 1; min-width: 0;"><b>무드 바텐더</b><span>무드 추천 · 사이트 안내 · AI</span></div>
         <button type="button" class="btn btn-icon btn-ghost" aria-label="닫기" onClick="{{ toggleChat }}" style="color: var(--color-text);">✕</button>
       </div>
       <div class="ai-body" aria-live="polite">
@@ -3278,6 +3279,13 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
                     <span class="ai-pick-name">{{ pk.name }} · {{ pk.ko }}</span>
                     <span class="ai-pick-reason">{{ pk.reason }}</span>
                   </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ cm.hasLinks }}" hint-placeholder-val="{{ false }}">
+              <div class="ai-links">
+                <sc-for list="{{ cm.links }}" as="lk" hint-placeholder-count="2">
+                  <button type="button" class="btn btn-secondary" onClick="{{ lk.go }}" style="padding: 9px 14px; font-size: 13px; white-space: nowrap;">{{ lk.label }}</button>
                 </sc-for>
               </div>
             </sc-if>
@@ -3397,8 +3405,44 @@ const BEST_REVIEWS = [
   { mood: 'comfort', where: '키트 후기', handle: '@리뷰_자리', text: '혼자, 가족과, 연인과 마신 다양한 상황의 후기를 골라 소개해요.', sample: true }
 ];
 
-const GREETING ='안녕하세요, 무드 바텐더예요. 오늘 기분은 어때요? 누구랑 마실 건지도 골라 주면 딱 맞는 무드를 추천해 드릴게요.';
+const GREETING ='안녕하세요, 무드 바텐더예요. 오늘 기분은 어때요? 누구랑 마실 건지도 골라 주면 딱 맞는 무드를 추천해 드릴게요. "여행 영상 보여줘", "키트 가격 알려줘"처럼 사이트에서 찾고 싶은 것도 물어보세요.';
 const RISK_RE = /죽고 ?싶|자해|극단적|사라지고 ?싶|살기 ?싫/;
+// 사이트 안내: 채팅에서 이 단어가 나오면 해당 페이지로 가는 버튼을 보여 줘요 (위에 있는 항목이 먼저)
+const SITE_LINKS = {
+  promo: { label: '🎬 15초 무드 트립 영상 보기', href: 'promo.html' },
+  tour:  { label: '✈️ 강릉 무드 트립 보기', href: 'tour.html' },
+  game:  { label: '🎮 무드 셰이커 게임하기', href: 'game/' },
+  kit:   { label: '무드 키트 보기 →', view: 'kit' },
+  store: { label: '네이버 스마트스토어 열기 ↗', ext: 'store' },
+  table: { label: 'MOOD TABLE 보기 →', view: 'table' },
+  faq:   { label: 'FAQ 보기 →', view: 'faq' },
+  mood:  { label: '무드 컬렉션 보기 →', view: 'mood' },
+  brand: { label: '브랜드 이야기 보기 →', view: 'brand' },
+  reels: { label: '#오늘의무드 챌린지 보기 →', view: 'reels' },
+  home:  { label: '홈으로 →', view: 'home' }
+};
+const SITE_GUIDE = [
+  { re: /영상|동영상|비디오|홍보|프로모/, msg: '강릉 무드 트립을 담은 15초 영상이에요.', links: ['promo', 'tour'] },
+  { re: /여행|강릉|코스|1박|투어|트립|관광|놀러/, msg: '커플을 위한 강릉 1박 2일 무드 트립을 소개해 드릴게요. 낮엔 바다를 걷고, 밤엔 둘의 무드 칵테일을 만드는 코스예요.', links: ['tour', 'promo'] },
+  { re: /게임|셰이커|심심/, msg: '무드 셰이커 게임으로 오늘의 무드를 잡아 보세요.', links: ['game'] },
+  { re: /키트|가격|얼마|세트|싱글|듀오|풀 ?박스|single|duo|full ?box/i, msg: () => '키트는 ' + PRODUCTS.map(p => p.name + ' ' + won(p.price)).join(' · ') + '이에요. 구매는 스마트스토어에서 할 수 있어요.', links: ['kit', 'store'] },
+  { re: /구매|주문|사려|살래|살 ?수|사고 ?싶|어디서 ?사|파는|스토어|스마트스토어/, msg: '키트 구매와 배송은 네이버 스마트스토어에서 진행돼요.', links: ['store', 'kit'] },
+  { re: /모임|무드 ?테이블|mood ?table/i, msg: '같은 무드를 느끼는 사람들과 만나는 MOOD TABLE이에요.', links: ['table'] },
+  { re: /자주 ?묻|faq|배송|환불|교환|문의|질문/i, msg: '자주 묻는 질문을 모아 둔 FAQ를 확인해 보세요.', links: ['faq'] },
+  { re: /레시피|무드 ?(목록|전체|컬렉션|종류)|어떤 ?무드.*있/, msg: '23가지 무드와 오픈 레시피는 무드 컬렉션에서 볼 수 있어요.', links: ['mood'] },
+  { re: /브랜드|창업|대표|파운더|founder|만든 ?사람|회사/i, msg: 'MOOD COCKTAIL의 브랜드 이야기와 Founder\'s Note를 볼 수 있어요.', links: ['brand'] },
+  { re: /챌린지|릴스|인스타|해시태그/, msg: '#오늘의무드 챌린지에 참여해 보세요.', links: ['reels'] },
+  { re: /홈으로|처음 ?화면|메인 ?화면/, msg: '처음 화면으로 돌아갈게요.', links: ['home'] }
+];
+function guideLocal(text) {
+  const t = text || '';
+  const hits = SITE_GUIDE.filter(g => g.re.test(t));
+  if (!hits.length) return null;
+  const ids = [];
+  hits.forEach(h => h.links.forEach(id => { if (!ids.includes(id)) ids.push(id); }));
+  const message = typeof hits[0].msg === 'function' ? hits[0].msg() : hits[0].msg;
+  return { message, picks: [], table: false, links: ids.slice(0, 3) };
+}
 const FEEL_KEYS = [
   { g: 'bright', re: /설레|신나|신난|좋아|행복|기뻐|기쁘|축하|파티|들뜨|데이트|썸/ },
   { g: 'rest', re: /피곤|지쳐|지친|힘들|쉬고|편안|우울|속상|위로|녹초|번아웃|아파/ },
@@ -3525,8 +3569,10 @@ class Component extends DCLogic {
       '- 함께 마실 사람: 혼자면 혼자 천천히 즐기기 좋은 무드, 연인과면 로맨틱하거나 다정한 무드, 친구·가족과면 함께 즐기기 좋은 밝은 무드, 새로운 사람들과면 대화가 잘 풀리는 무드를 우선하고 table을 true로 해.',
       '- message는 다정한 해요체로 2문장 이내. 과음을 권하지 마.',
       '- 사용자가 매우 힘들거나 위험한 상태로 보이면 술을 권하지 말고 picks를 빈 배열로 두고, 믿을 수 있는 사람이나 자살예방상담전화 109 같은 도움을 따뜻하게 권해.',
+      '- 사용자가 사이트 안의 페이지나 기능(영상, 여행, 게임, 키트, 구매, 모임, FAQ 등)을 찾으면 picks는 빈 배열로 두고 links에 아래 사이트 메뉴 id를 1~3개 넣어 짧게 안내해.',
       '- 술과 상관없는 이야기면 짧게 받아 주고 무드 추천으로 돌아와.',
-      'JSON으로만 답해: {"message": "...", "picks": [{"id": "...", "reason": "추천 이유 한 줄"}], "table": false}',
+      'JSON으로만 답해: {"message": "...", "picks": [{"id": "...", "reason": "추천 이유 한 줄"}], "table": false, "links": []}',
+      '사이트 메뉴: ' + JSON.stringify(Object.keys(SITE_LINKS).map(id => ({ id, label: SITE_LINKS[id].label }))),
       '무드 목록: ' + JSON.stringify(catalog),
       history ? '지금까지 대화:\n' + history : '',
       '함께 마실 사람: ' + wl,
@@ -3553,16 +3599,26 @@ class Component extends DCLogic {
     this.scrollChat();
     let res = null;
     if (RISK_RE.test(text)) res = recommendLocal(text, chatWho);
+    else if ((res = guideLocal(text))) { /* 사이트 안내 */ }
     else {
       try {
         const r = await this.askAI(text, chatWho);
         const picks = r && Array.isArray(r.picks) ? r.picks.filter(p => p && byId(p.id)).slice(0, 3).map(p => ({ id: p.id, reason: String(p.reason || pickReason(byId(p.id))) })) : null;
-        if (r && r.message && picks) res = { message: String(r.message), picks, table: !!r.table || chatWho === 'new' };
+        const links = r && Array.isArray(r.links) ? r.links.filter(id => SITE_LINKS[id]).slice(0, 3) : [];
+        if (r && r.message && picks) res = { message: String(r.message), picks, table: !!r.table || chatWho === 'new', links };
       } catch (e) { res = null; }
       if (!res) res = recommendLocal(text, chatWho);
     }
-    this.setState(s => ({ chatMsgs: s.chatMsgs.concat({ role: 'bot', text: res.message, picks: res.picks, table: res.table }), chatBusy: false }));
+    this.setState(s => ({ chatMsgs: s.chatMsgs.concat({ role: 'bot', text: res.message, picks: res.picks, table: res.table, links: res.links || [] }), chatBusy: false }));
     this.scrollChat();
+  }
+
+  followLink(id) {
+    const l = SITE_LINKS[id];
+    if (!l) return;
+    if (l.view) { this.setState({ chatOpen: false }); this.go(l.view); }
+    else if (l.ext === 'store') { try { window.open(this.props.storeUrl ?? 'https://smartstore.naver.com/', '_blank', 'noopener'); } catch (e) {} }
+    else if (l.href) { window.location.href = l.href; }
   }
 
   chatVals() {
@@ -3572,8 +3628,9 @@ class Component extends DCLogic {
       showChatFab: !((this.props.intro ?? true) && !this.state.entered),
       chatOpen, chatOpenStr: chatOpen ? 'true' : 'false', showChatHint: !chatSeen && !chatOpen,
       toggleChat: () => { this.setState(s => ({ chatOpen: !s.chatOpen, chatSeen: true })); this.scrollChat(); },
-      chatView: [{ role: 'bot', text: GREETING, hasPicks: false, picks: [], hasTable: false, goTable: () => {} }].concat(chatMsgs.map(m => ({
+      chatView: [{ role: 'bot', text: GREETING, hasPicks: false, picks: [], hasTable: false, goTable: () => {}, hasLinks: false, links: [] }].concat(chatMsgs.map(m => ({
         role: m.role, text: m.text, hasPicks: !!(m.picks && m.picks.length), picks: (m.picks || []).map(pickView), hasTable: !!m.table,
+        hasLinks: !!(m.links && m.links.length), links: (m.links || []).map(id => ({ label: SITE_LINKS[id].label, go: () => this.followLink(id) })),
         goTable: () => { const first = m.picks && m.picks[0] && byId(m.picks[0].id); this.setState({ chatOpen: false, tGrp: first ? first.group : 'all', tArea: 'all' }); this.go('table'); }
       }))),
       chatBusy,
