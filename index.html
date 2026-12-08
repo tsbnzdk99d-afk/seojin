@@ -2775,10 +2775,16 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
         </div>
       </div>
 
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px;">
+        <div class="pt-card"><span class="pt-k">참여 보상</span><span class="pt-t">릴스 1개 +500P</span><span class="pt-d">릴스 링크를 제출하고 확인되면 MOOD POINT가 쌓여요. 한 주에 최대 2개까지 적립돼요.</span></div>
+        <div class="pt-card"><span class="pt-k">이번 주 베스트</span><span class="pt-t">+5,000P · 공식 계정 소개</span><span class="pt-d">매주 월요일 베스트 무드 릴스를 뽑아 이 페이지와 @moodcocktail_kr에 소개해요.</span></div>
+        <div class="pt-card"><span class="pt-k">베스트 리뷰</span><span class="pt-t">+2,000P</span><span class="pt-d">키트와 MOOD TABLE 후기 중 좋은 리뷰도 함께 소개하고 포인트를 드려요.</span></div>
+      </div>
+
       <div style="display: flex; flex-direction: column; gap: 18px;">
         <div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--color-divider);">
-          <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-300);">Official Reels</span>
-          <h3 style="font-size: clamp(22px, 2.6vw, 28px); margin: 0;">MOOD COCKTAIL 공식 숏츠</h3>
+          <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-300);">Mood Reels</span>
+          <h3 style="font-size: clamp(22px, 2.6vw, 28px); margin: 0;">무드 릴스</h3>
         </div>
         <div class="shorts-row">
           <div class="short">
@@ -2793,40 +2799,6 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
             <video src="shorts/short3.mp4" poster="shorts/short3-poster.jpg" controls="controls" loop="loop" playsInline="playsInline" preload="none" aria-label="MOOD TABLE 숏츠 영상"></video>
             <b>MOOD TABLE</b><span>같은 기분인 사람들과 한 테이블에서 함께 한 잔.</span>
           </div>
-        </div>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px;">
-        <div class="pt-card"><span class="pt-k">참여 보상</span><span class="pt-t">릴스 1개 +500P</span><span class="pt-d">릴스 링크를 제출하고 확인되면 MOOD POINT가 쌓여요. 한 주에 최대 2개까지 적립돼요.</span></div>
-        <div class="pt-card"><span class="pt-k">이번 주 베스트</span><span class="pt-t">+5,000P · 공식 계정 소개</span><span class="pt-d">매주 월요일 베스트 무드 릴스를 뽑아 이 페이지와 @moodcocktail_kr에 소개해요.</span></div>
-        <div class="pt-card"><span class="pt-k">베스트 리뷰</span><span class="pt-t">+2,000P</span><span class="pt-d">키트와 MOOD TABLE 후기 중 좋은 리뷰도 함께 소개하고 포인트를 드려요.</span></div>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 18px;">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--color-divider);">
-          <div style="display: flex; flex-direction: column; gap: 6px;">
-            <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-300);">Best Mood Reels</span>
-            <h3 style="font-size: clamp(22px, 2.6vw, 28px); margin: 0;">이번 주 베스트 무드 릴스</h3>
-          </div>
-          <span style="font-size: 13px; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ reelsWeek }}</span>
-        </div>
-        <div class="reel-row">
-          <sc-for list="{{ bestReels }}" as="r" hint-placeholder-count="4">
-            <div class="reel">
-              <div class="reel-frame" style="background: radial-gradient(160px 200px at 50% 55%, color-mix(in srgb, {{ r.color }} 55%, transparent), transparent 75%), var(--color-neutral-900);">
-                <sc-if value="{{ r.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ r.img }}" alt="{{ r.alt }}"></sc-if>
-                <span class="reel-rank">BEST {{ r.rank }}</span>
-                <sc-if value="{{ r.sample }}" hint-placeholder-val="{{ true }}"><span class="reel-sample">예시</span></sc-if>
-                <span class="reel-play" aria-hidden="true">▶</span>
-                <div class="reel-meta">
-                  <span style="display: flex; align-items: center; gap: 6px; font-family: 'Inter', 'Pretendard', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.06em;"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.color }};"></span>{{ r.moodLabel }}</span>
-                  <span style="font-size: 12px; opacity: .85;">{{ r.handle }}</span>
-                </div>
-              </div>
-              <p style="margin: 0; font-size: 13px; line-height: 20px; color: color-mix(in srgb, var(--color-text) 80%, transparent);">{{ r.caption }}</p>
-              <sc-if value="{{ r.hasUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" style="font-size: 13px;">인스타그램에서 보기 →</a></sc-if>
-            </div>
-          </sc-for>
         </div>
       </div>
 
@@ -3456,13 +3428,6 @@ const WHO_PICKS = { solo: ['solo', 'comfort', 'noir', 'memory', 'calm'], couple:
 // ── #오늘의무드 챌린지 · 베스트 릴스 / 리뷰 ──
 // 실제 릴스나 리뷰가 생기면 아래 목록을 바꿔 주세요. sample: true 를 지우면 '예시' 표시가 사라져요.
 //   mood: 무드 id   handle: 인스타그램 계정   caption: 한 줄 설명   url: 릴스 주소(있으면 '인스타그램에서 보기' 링크가 생겨요)
-const REELS_WEEK = '11월 셋째 주';
-const BEST_REELS = [
-  { mood: 'chill', handle: '@베스트_릴스_자리', caption: '베스트 릴스가 소개될 자리예요. 15초 포맷 그대로 찍은 영상이 여기에 들어가요.', url: '', sample: true },
-  { mood: 'cheers', handle: '@베스트_릴스_자리', caption: '친구들과 함께 만든 CHEERS 릴스 같은 영상이 이 칸에 올라가요.', url: '', sample: true },
-  { mood: 'tender', handle: '@베스트_릴스_자리', caption: '연인과 함께 찍은 TENDER 무드 릴스 자리예요.', url: '', sample: true },
-  { mood: 'noir', handle: '@베스트_릴스_자리', caption: '혼자 마시는 밤, NOIR 무드 릴스 자리예요.', url: '', sample: true }
-];
 const BEST_REVIEWS = [
   { mood: 'dreamy', where: '키트 후기', handle: '@리뷰_자리', text: '키트를 써 본 고객의 실제 후기가 여기에 들어가요. 어떤 기분일 때 마셨는지, 맛은 어땠는지 같은 이야기를 소개해요.', sample: true },
   { mood: 'groove', where: 'MOOD TABLE 후기', handle: '@리뷰_자리', text: 'MOOD TABLE 모임에 참여한 회원의 후기가 들어갈 자리예요. 모임 분위기와 만난 사람들 이야기를 담아요.', sample: true },
@@ -3597,8 +3562,6 @@ class Component extends DCLogic {
     const err = !linkOk ? '인스타그램 릴스 링크를 붙여 넣어 주세요. (instagram.com/reel/... 형식)' : !rsAgree ? '소개 동의에 체크해 주세요.' : '';
     const ml = m => m.name + ' · ' + m.ko;
     return {
-      reelsWeek: REELS_WEEK,
-      bestReels: BEST_REELS.map((r, i) => { const m = byId(r.mood) || MOODS[0]; return { ...r, rank: i + 1, color: m.color, moodLabel: ml(m), hasImg: !!m.img, img: m.img || '', alt: m.name + ' 무드 릴스 표지', hasUrl: !!r.url, sample: !!r.sample }; }),
       bestReviews: BEST_REVIEWS.map(r => { const m = byId(r.mood) || MOODS[0]; return { ...r, color: m.color, moodLabel: ml(m), sample: !!r.sample }; }),
       rsLink, rsMood, rsAgree,
       setRsLink: e => this.setState({ rsLink: e.target.value }),
