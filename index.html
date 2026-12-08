@@ -2238,6 +2238,55 @@ a:hover { color: var(--color-accent-200); }
 .receipt-drop img { object-fit: contain; }
 label.btn:has(+ input.sr-only:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--color-divider); }
+.mt { display: flex; flex-direction: column; gap: 28px; }
+.mt-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.mt-head-txt { display: flex; flex-direction: column; gap: 12px; max-width: 620px; }
+.mt-head-txt h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.15; margin: 0; }
+.mt-head-txt p { margin: 0; font-size: 16px; line-height: 27px; color: color-mix(in srgb, var(--color-text) 78%, transparent); }
+.mt-kick { font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent); }
+.mt-head-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.mt-head-btns .btn { padding: 12px 20px; font-size: 15px; white-space: nowrap; }
+.mt-demo-btn { background: var(--color-accent); color: var(--color-bg); }
+.mt-demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 18px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent); font-size: 14px; line-height: 22px; }
+.mt-demo-bar b { color: var(--color-accent-200); }
+.mt-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mt-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-divider); }
+.mt-steps b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-accent); color: var(--color-bg); font-size: 14px; }
+.mt-steps div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mt-steps strong { font-size: 15px; }
+.mt-steps span { font-size: 13px; line-height: 20px; color: color-mix(in srgb, var(--color-text) 68%, transparent); }
+.mt-me { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--color-divider); }
+.mt-me-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mt-me-txt span { font-size: 12px; color: var(--color-accent-300); }
+.mt-me-txt b { font-size: 15px; font-weight: 600; }
+.mt-me .btn { padding: 9px 16px; white-space: nowrap; }
+.mt-filters { display: flex; flex-direction: column; gap: 10px; }
+.mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.mt-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 16px; background: var(--color-surface); border: 1px solid var(--color-divider); border-top: 3px solid var(--mc); }
+.mt-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mt-mood { display: flex; align-items: center; gap: 7px; margin-right: auto; font-family: 'Inter', 'Pretendard', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.06em; }
+.mt-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mc); }
+.mt-card h3 { margin: 0; font-size: 19px; line-height: 1.35; }
+.mt-intro { margin: 0; font-size: 14px; line-height: 22px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.mt-info { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 21px; }
+.mt-info li { display: flex; gap: 8px; }
+.mt-cap { display: flex; flex-direction: column; gap: 6px; }
+.mt-cap-row { display: flex; justify-content: space-between; font-size: 13px; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.mt-cap-row b { color: var(--color-text); font-feature-settings: 'tnum' 1; }
+.mt-bar { height: 6px; border-radius: 999px; background: var(--color-neutral-800, #2c2e3a); overflow: hidden; }
+.mt-bar span { display: block; height: 100%; border-radius: 999px; background: var(--mc); transition: width .4s; }
+.mt-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: auto; }
+.mt-actions .btn { padding: 11px 14px; }
+.mt-empty { margin: 0; font-size: 15px; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.mt-more { border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 14px 18px; }
+.mt-more summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.mt-more-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-top: 14px; }
+.mt-more-grid div { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 21px; }
+.mt-more-grid span { color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.mt-safe { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: var(--radius-md); background: var(--color-surface); }
+.mt-safe ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 28px; font-size: 14px; line-height: 22px; color: color-mix(in srgb, var(--color-text) 82%, transparent); }
+.mt-safe li::before { content: '✓'; color: var(--color-accent); margin-right: 8px; }
+@media (max-width: 720px) { .mt-steps { grid-template-columns: 1fr; } .mt-steps li { padding: 12px 14px; } .mt-head-btns { width: 100%; } .mt-head-btns .btn { flex: 1; } }
 .mstep { display: flex; align-items: center; gap: 8px; color: color-mix(in srgb, var(--color-text) 55%, transparent); }
 .mstep b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; border: 1px solid var(--color-neutral-600); }
 .mstep[data-on="on"] { color: var(--color-text); }
@@ -2860,93 +2909,101 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
     </div></sc-if>
 
     <sc-if value="{{ vTable }}" hint-placeholder-val="{{ false }}"><div class="view">
-    <section id="table" style="padding: clamp(56px, 8vw, 96px) 0 clamp(48px, 6vw, 80px); display: flex; flex-direction: column; gap: 40px;">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px;">
-        <div style="display: flex; flex-direction: column; gap: 16px; max-width: 660px;">
-          <span style="font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent);">Mood Table</span>
-          <h2 style="font-size: clamp(28px, 3.4vw, 44px); line-height: 1.25; margin: 0;">같은 무드, 같은 테이블</h2>
-          <p style="font-size: 16px; line-height: 28px; margin: 0; color: color-mix(in srgb, var(--color-text) 78%, transparent);">오늘 같은 무드를 느끼는 근처 사람들과 한 테이블에 모여, 레시피대로 칵테일을 함께 만들어 마셔요. 같은 기분에서 시작하니 처음 만나도 대화가 쉬워요. 새로운 친구도, 좋은 인연도 여기서 시작돼요.</p>
+    <section id="table" class="mt" style="padding: clamp(48px, 7vw, 88px) 0 clamp(48px, 6vw, 80px);">
+      <div class="mt-head">
+        <div class="mt-head-txt">
+          <span class="mt-kick">MOOD TABLE</span>
+          <h2>같은 기분, 같은 테이블.</h2>
+          <p>같은 기분인 사람들과 한 테이블에 모여, 레시피대로 칵테일을 함께 만들어 마셔요.</p>
         </div>
-        <button type="button" class="btn btn-primary" onClick="{{ openHost }}" style="padding: 12px 22px; font-size: 15px; background: var(--color-accent); color: var(--color-bg); white-space: nowrap;">{{ hostBtnLabel }}</button>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px;">
-        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--color-divider);"><span style="font-size: 13px; color: var(--color-accent-300);">무드 고르기</span><span style="font-size: 15px; line-height: 24px;">오늘의 기분에 맞는 무드를 골라요.</span></div>
-        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--color-divider);"><span style="font-size: 13px; color: var(--color-accent-300);">근처 모임 찾기</span><span style="font-size: 15px; line-height: 24px;">같은 무드로 열린 모임에 참여하거나 직접 열어요.</span></div>
-        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--color-divider);"><span style="font-size: 13px; color: var(--color-accent-300);">함께 만들고 마시기</span><span style="font-size: 15px; line-height: 24px;">공개된 레시피대로 다 같이 한 잔씩 만들어요.</span></div>
-      </div>
-
-      <div class="card" style="padding: 20px 22px; gap: 14px; border: 1px solid var(--color-accent-700); background: color-mix(in srgb, var(--color-accent-900) 45%, var(--color-surface));">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
-          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
-            <span style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent-300);">내 MOOD TABLE 상태</span>
-            <span style="font-size: 16px; font-weight: 600;">{{ memberStatus }}</span>
-          </div>
-          <button type="button" class="btn btn-secondary" onClick="{{ memberNextAction }}" style="padding: 10px 16px; white-space: nowrap;">{{ memberNextLabel }}</button>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; font-size: 13px; line-height: 20px;">
-          <span class="mstep" data-on="{{ st1 }}"><b>1</b> 회원가입</span>
-          <span class="mstep" data-on="{{ st2 }}"><b>2</b> 본인·셀피 인증 심사 → 참여 가능</span>
-          <span class="mstep" data-on="{{ st3 }}"><b>3</b> 구매 포인트로 모임 열기</span>
+        <div class="mt-head-btns">
+          <sc-if value="{{ showDemoStart }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-primary mt-demo-btn" onClick="{{ startDemo }}">▶ 시연 모드로 체험하기</button></sc-if>
+          <button type="button" class="btn btn-secondary" onClick="{{ openHost }}">＋ 모임 열기</button>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px;">
-        <div class="pt-card"><span class="pt-k">MOOD POINT 쌓기</span><span class="pt-t">살 때마다 포인트</span><span class="pt-d">스마트스토어 구매 영수증을 등록하면 SINGLE 1,000P · DUO 2,000P · FULL BOX 5,000P가 쌓여요. 안 쓴 포인트는 계속 남아 있어요.</span></div>
-        <div class="pt-card"><span class="pt-k">모임 열기</span><span class="pt-t">기본 2,000P + 1명당 500P</span><span class="pt-d">4명 모임은 4,000P, 8명 모임은 6,000P예요. 예전에 산 키트 포인트로도 언제든 모임을 열 수 있어요.</span></div>
-        <div class="pt-card"><span class="pt-k">할인 쿠폰</span><span class="pt-t">혼자, 가족, 연인과 마셔도</span><span class="pt-d">모임을 열지 않는다면 1P = 1원으로 다음 구매 할인 쿠폰으로 바꿀 수 있어요.</span></div>
+      <sc-if value="{{ isDemo }}" hint-placeholder-val="{{ false }}">
+        <div class="mt-demo-bar" role="status">
+          <span><b>시연 모드</b> · 가입·인증 없이 둘러보는 중이에요. MOOD POINT {{ demoPts }}로 모임 참여와 모임 열기를 해 볼 수 있어요.</span>
+          <button type="button" class="btn btn-ghost" onClick="{{ endDemo }}">시연 끝내기</button>
+        </div>
+      </sc-if>
+
+      <ol class="mt-steps">
+        <li><b>1</b><div><strong>무드 고르기</strong><span>오늘 기분에 맞는 무드를 골라요</span></div></li>
+        <li><b>2</b><div><strong>모임 찾기</strong><span>같은 무드 모임에 참여하거나 직접 열어요</span></div></li>
+        <li><b>3</b><div><strong>함께 만들기</strong><span>공개된 레시피대로 다 같이 한 잔</span></div></li>
+      </ol>
+
+      <div class="mt-me">
+        <div class="mt-me-txt"><span>내 상태</span><b>{{ memberStatus }}</b></div>
+        <button type="button" class="btn btn-secondary" onClick="{{ memberNextAction }}">{{ memberNextLabel }}</button>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="mt-filters">
         <div class="filter-row" role="group" aria-label="지역으로 거르기">
           <span class="filter-label">지역</span>
           <sc-for list="{{ areaChips }}" as="f" hint-placeholder-count="5">
             <button type="button" class="fchip" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button>
           </sc-for>
         </div>
-        <div class="filter-row" role="group" aria-label="무드 묶음으로 거르기">
-          <span class="filter-label">오늘 밤</span>
+        <div class="filter-row" role="group" aria-label="오늘 밤 분위기로 거르기">
+          <span class="filter-label">분위기</span>
           <sc-for list="{{ tableGroupChips }}" as="f" hint-placeholder-count="5">
             <button type="button" class="fchip" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button>
           </sc-for>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px;">
+      <div class="mt-grid">
         <sc-for list="{{ meetups }}" as="mt" hint-placeholder-count="6">
-          <div class="card" style="padding: 22px; gap: 14px; border: 1px solid var(--color-divider); border-top: 3px solid {{ mt.color }};">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-              <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.06em; font-family: 'Inter', 'Pretendard', sans-serif; font-weight: 600;"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ mt.color }};"></span>{{ mt.moodLabel }}</span>
-              <sc-if value="{{ mt.sample }}" hint-placeholder-val="{{ true }}"><span class="tag tag-neutral">예시 모임</span></sc-if>
+          <article class="mt-card" style="--mc: {{ mt.color }};">
+            <div class="mt-card-top">
+              <span class="mt-mood"><span class="mt-dot"></span>{{ mt.moodLabel }}</span>
+              <sc-if value="{{ mt.sample }}" hint-placeholder-val="{{ true }}"><span class="tag tag-neutral">예시</span></sc-if>
               <sc-if value="{{ mt.mine }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent">내가 연 모임</span></sc-if>
+              <sc-if value="{{ mt.isJoined }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent">참여 확정</span></sc-if>
             </div>
-            <h3 style="font-size: 19px; line-height: 1.35; margin: 0;">{{ mt.title }}</h3>
-            <p style="margin: 0; font-size: 14px; line-height: 22px; color: color-mix(in srgb, var(--color-text) 72%, transparent);">{{ mt.intro }}</p>
-            <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px 10px; font-size: 13px; line-height: 20px;">
-              <span style="color: color-mix(in srgb, var(--color-text) 55%, transparent);">장소</span><span>{{ mt.where }}</span>
-              <span style="color: color-mix(in srgb, var(--color-text) 55%, transparent);">일시</span><span>{{ mt.date }}</span>
-              <span style="color: color-mix(in srgb, var(--color-text) 55%, transparent);">인원</span><span style="font-feature-settings: 'tnum' 1;">{{ mt.countLabel }}</span>
-              <span style="color: color-mix(in srgb, var(--color-text) 55%, transparent);">모임장</span><span style="display: flex; align-items: center; gap: 6px;"><sc-if value="{{ mt.hasHostPhoto }}" hint-placeholder-val="{{ false }}"><img class="avatar" src="{{ mt.hostPhoto }}" alt="" style="width: 20px; height: 20px;"></sc-if>{{ mt.host }} · 인증 모임장</span>
+            <h3>{{ mt.title }}</h3>
+            <p class="mt-intro">{{ mt.intro }}</p>
+            <ul class="mt-info">
+              <li><span aria-hidden="true">📍</span>{{ mt.where }}</li>
+              <li><span aria-hidden="true">📅</span>{{ mt.date }}</li>
+              <li><span aria-hidden="true">👤</span>모임장 {{ mt.host }}</li>
+            </ul>
+            <div class="mt-cap">
+              <div class="mt-cap-row"><span>참여 인원</span><b>{{ mt.countLabel }}</b></div>
+              <div class="mt-bar"><span style="width: {{ mt.fillPct }};"></span></div>
             </div>
-            <button type="button" class="btn btn-primary btn-block" aria-pressed="{{ mt.pressed }}" disabled="{{ mt.disabled }}" onClick="{{ mt.toggle }}" style="margin-top: auto; padding: 11px 16px; background: {{ mt.btnBg }}; color: {{ mt.btnInk }};">{{ mt.btnLabel }}</button>
-          </div>
+            <div class="mt-actions">
+              <button type="button" class="btn btn-primary" aria-pressed="{{ mt.pressed }}" disabled="{{ mt.disabled }}" onClick="{{ mt.toggle }}" style="background: {{ mt.btnBg }}; color: {{ mt.btnInk }};">{{ mt.btnLabel }}</button>
+              <button type="button" class="btn btn-ghost" onClick="{{ mt.openRecipe }}">레시피 보기</button>
+            </div>
+          </article>
         </sc-for>
       </div>
       <sc-if value="{{ noMeetups }}" hint-placeholder-val="{{ false }}">
-        <p style="margin: 0; font-size: 15px; color: color-mix(in srgb, var(--color-text) 70%, transparent);">조건에 맞는 모임이 아직 없어요. 직접 모임을 열어 보세요.</p>
+        <p class="mt-empty">조건에 맞는 모임이 아직 없어요. 직접 모임을 열어 보세요.</p>
       </sc-if>
 
-      <div class="card" style="padding: clamp(20px, 4vw, 32px); gap: 14px; border: 1px solid var(--color-divider);">
-        <span style="font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent);">Safe Table</span>
-        <h3 style="font-size: 20px; margin: 0;">안전하게 만나는 약속</h3>
-        <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 32px; font-size: 14px; line-height: 22px; color: color-mix(in srgb, var(--color-text) 82%, transparent);">
-          <li>PASS 본인인증과 셀피 인증, 가입 심사를 모두 통과한 회원만 참여할 수 있어요. 술이 함께하는 모임이라 성인만 참여해요.</li>
-          <li>모임장은 키트 구매가 확인된 포인트로 모임을 연 회원이에요.</li>
-          <li>모임은 제휴 바나 칵테일 공방처럼 공개된 장소에서만 열려요.</li>
-          <li>4~8명 소규모 모임만 열 수 있고, 1:1 만남은 열 수 없어요.</li>
-          <li>불편한 행동은 모임 중에도 바로 신고할 수 있어요.</li>
-          <li>술은 각자 원하는 만큼만. 권하거나 강요하지 않아요.</li>
-          <li>연락처는 서로 원할 때만 직접 주고받아요.</li>
+      <details class="mt-more">
+        <summary>MOOD POINT는 이렇게 써요</summary>
+        <div class="mt-more-grid">
+          <div><b>쌓기</b><span>키트 영수증을 등록하면 SINGLE 1,000P · DUO 2,000P · FULL BOX 5,000P</span></div>
+          <div><b>모임 열기</b><span>기본 2,000P + 1명당 500P (4명 4,000P · 8명 6,000P)</span></div>
+          <div><b>쿠폰으로 바꾸기</b><span>모임을 열지 않으면 1P = 1원 할인 쿠폰으로</span></div>
+        </div>
+      </details>
+
+      <div class="mt-safe">
+        <span class="mt-kick">SAFE TABLE · 안전하게 만나는 약속</span>
+        <ul>
+          <li>본인·셀피 인증을 마친 성인 회원만 참여해요</li>
+          <li>제휴 바·칵테일 공방 같은 공개된 장소에서만 만나요</li>
+          <li>4~8명 소규모 모임만, 1:1 만남은 없어요</li>
+          <li>술은 원하는 만큼만, 권하거나 강요하지 않아요</li>
+          <li>불편한 행동은 모임 중에도 바로 신고할 수 있어요</li>
+          <li>연락처는 서로 원할 때만 주고받아요</li>
         </ul>
       </div>
     </section>
@@ -3246,7 +3303,10 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
   <sc-if value="{{ hostOpen }}" hint-placeholder-val="{{ false }}">
     <div class="dialog-backdrop" onClick="{{ closeHost }}" style="position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px;">
       <div class="dialog view" role="dialog" aria-modal="true" aria-labelledby="host-title" onClick="{{ stop }}" style="width: 100%; max-width: 520px; max-height: calc(100vh - 40px); overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 4vw, 28px);">
-        <h3 id="host-title" class="dialog-title" style="margin: 0;">MOOD TABLE 모임 열기</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <h3 id="host-title" class="dialog-title" style="margin: 0;">MOOD TABLE 모임 열기</h3>
+          <button type="button" class="btn btn-ghost" onClick="{{ fillHostExample }}" style="padding: 6px 12px; font-size: 13px; white-space: nowrap;">예시로 채우기</button>
+        </div>
         <div class="field"><label for="ht-mood">무드</label>
           <select id="ht-mood" class="input" value="{{ hf.mood }}" onChange="{{ setHostMood }}">
             <sc-for list="{{ moodOptions }}" as="o" hint-placeholder-count="16"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
@@ -3532,12 +3592,12 @@ const ALTS = {
 // ── MOOD TABLE 모임 (예시 데이터) ──
 const AREAS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주'];
 const MEETUPS = [
-  { id: 'm1', mood: 'cheers', title: '금요일 밤, 한 주 끝난 걸 축하해요', intro: '퇴근하고 가볍게 잔 부딪히고 싶은 분들 모여요.', area: '서울', place: '성수 · 제휴 바', date: '12월 4일 (금) 20:00', cap: 6, joined: 4, host: '예시 호스트' },
-  { id: 'm2', mood: 'calm', title: '조용히 쉬어가는 일요일 저녁', intro: '잔잔한 음악과 함께 천천히 마셔요.', area: '서울', place: '연남 · 칵테일 공방', date: '12월 6일 (일) 18:00', cap: 6, joined: 3, host: '예시 호스트' },
-  { id: 'm3', mood: 'groove', title: '음악 틀고 다 같이 흥 내는 밤', intro: '좋아하는 노래 한 곡씩 들고 와요.', area: '부산', place: '서면 · 제휴 바', date: '12월 5일 (토) 21:00', cap: 8, joined: 6, host: '예시 호스트' },
-  { id: 'm4', mood: 'memory', title: '옛날 노래 들으며 매실주 한 잔', intro: '추억 이야기 나누는 느긋한 모임이에요.', area: '대구', place: '동성로 · 제휴 바', date: '12월 10일 (목) 19:30', cap: 4, joined: 2, host: '예시 호스트' },
-  { id: 'm5', mood: 'dreamy', title: '막걸리 칵테일 처음 만들어 봐요', intro: '처음이어도 괜찮아요. 레시피대로 같이 만들어요.', area: '경기', place: '수원 · 칵테일 공방', date: '12월 12일 (토) 17:00', cap: 6, joined: 5, host: '예시 호스트' },
-  { id: 'm6', mood: 'focus', title: '일 끝나고 머리 식히는 한 잔', intro: '각자 하루 이야기 나누고 일찍 헤어져요.', area: '서울', place: '광화문 · 제휴 바', date: '12월 9일 (수) 19:30', cap: 4, joined: 4, host: '예시 호스트' }
+  { id: 'm1', mood: 'cheers', title: '금요일 밤, 한 주 끝난 걸 축하해요', intro: '퇴근하고 가볍게 잔 부딪히고 싶은 분들 모여요.', area: '서울', place: '성수 · 제휴 바', date: '12월 11일 (금) 20:00', cap: 6, joined: 4, host: '예시 호스트' },
+  { id: 'm2', mood: 'calm', title: '조용히 쉬어가는 일요일 저녁', intro: '잔잔한 음악과 함께 천천히 마셔요.', area: '서울', place: '연남 · 칵테일 공방', date: '12월 13일 (일) 18:00', cap: 6, joined: 3, host: '예시 호스트' },
+  { id: 'm3', mood: 'groove', title: '음악 틀고 다 같이 흥 내는 밤', intro: '좋아하는 노래 한 곡씩 들고 와요.', area: '부산', place: '서면 · 제휴 바', date: '12월 12일 (토) 21:00', cap: 8, joined: 6, host: '예시 호스트' },
+  { id: 'm4', mood: 'memory', title: '옛날 노래 들으며 매실주 한 잔', intro: '추억 이야기 나누는 느긋한 모임이에요.', area: '대구', place: '동성로 · 제휴 바', date: '12월 17일 (목) 19:30', cap: 4, joined: 2, host: '예시 호스트' },
+  { id: 'm5', mood: 'dreamy', title: '막걸리 칵테일 처음 만들어 봐요', intro: '처음이어도 괜찮아요. 레시피대로 같이 만들어요.', area: '경기', place: '수원 · 칵테일 공방', date: '12월 19일 (토) 17:00', cap: 6, joined: 5, host: '예시 호스트' },
+  { id: 'm6', mood: 'focus', title: '일 끝나고 머리 식히는 한 잔', intro: '각자 하루 이야기 나누고 일찍 헤어져요.', area: '서울', place: '광화문 · 제휴 바', date: '12월 16일 (수) 19:30', cap: 4, joined: 4, host: '예시 호스트' }
 ];
 
 class Component extends DCLogic {
@@ -3922,13 +3982,19 @@ class Component extends DCLogic {
         const count = m.joined + (joined ? 1 : 0);
         const full = !joined && !m.mine && count >= m.cap;
         return { ...m, color: md.color, moodLabel: md.name + ' · ' + md.ko, where: m.area + ' ' + m.place, sample: !m.mine, mine: !!m.mine,
-          countLabel: count + ' / ' + m.cap + '명', pressed: joined ? 'true' : 'false', disabled: full || !!m.mine,
-          btnLabel: m.mine ? '내가 연 모임이에요' : joined ? '참여 신청됨 · 취소하기' : full ? '모집 마감' : '참여 신청하기',
+          countLabel: count + ' / ' + m.cap + '명', fillPct: Math.min(100, Math.round(count / m.cap * 100)) + '%', isJoined: joined, pressed: joined ? 'true' : 'false', disabled: full || !!m.mine,
+          openRecipe: () => this.setState({ detail: m.mood }),
+          btnLabel: m.mine ? '내가 연 모임' : joined ? '참여 취소하기' : full ? '모집 마감' : '참여하기',
           btnBg: joined ? 'transparent' : 'var(--color-accent)', btnInk: joined ? 'var(--color-accent)' : 'var(--color-bg)',
           hasHostPhoto: !!m.hostPhoto,
-          toggle: () => this.requireMember(() => { const was = this.state.joinedIds.includes(m.id); this.setState(s => ({ joinedIds: was ? s.joinedIds.filter(x => x !== m.id) : s.joinedIds.concat(m.id) })); this.notify(was ? '참여 신청을 취소했어요' : '참여 신청을 보냈어요. 모임장이 확인하면 알려드려요'); }) };
+          toggle: () => this.requireMember(() => { const was = this.state.joinedIds.includes(m.id); this.setState(s => ({ joinedIds: was ? s.joinedIds.filter(x => x !== m.id) : s.joinedIds.concat(m.id) })); this.notify(was ? '참여를 취소했어요' : '참여했어요! ' + m.date + ', ' + m.place + '에서 만나요'); }) };
       }),
       noMeetups: list.length === 0,
+      isDemo: !!(this.state.me && this.state.me.demo), showDemoStart: !this.state.me,
+      demoPts: myPts.toLocaleString('ko-KR') + 'P',
+      startDemo: () => this.startDemo(),
+      endDemo: () => { this.setState({ me: null, joinedIds: [], myMeetups: [], accountOpen: false, hostOpen: false }); this.notify('시연 모드를 끝냈어요'); },
+      fillHostExample: () => this.setState(s => ({ hf: { ...s.hf, mood: 'cheers', title: '발표 끝난 기념, 다 같이 CHEERS', area: '서울', cap: '4', place: '성수 · 제휴 바', date: '12월 18일 (금) 19:00', intro: '처음 만나도 괜찮아요. 레시피대로 같이 만들어요.' } })),
       hostOpen: this.state.hostOpen, hf,
       moodOptions: MOODS.map(m => ({ id: m.id, label: m.name + ' · ' + m.ko })),
       areaOptions: AREAS,
@@ -3974,6 +4040,8 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    // 주소 끝에 ?demo 를 붙이면 MOOD TABLE 시연 모드로 바로 열려요
+    try { if (/[?&]demo\b/.test(location.search)) this.startDemo(); } catch (e) {}
     // 들어가기 화면은 1.5초 뒤 자동으로 넘어가요 (눌러도 바로 들어가요)
     if ((this.props.intro ?? true) && !this.state.entered) {
       this.__introTimer = setTimeout(() => { if (!this.state.entered) this.setState({ entered: true }); }, 1500);
@@ -3982,6 +4050,11 @@ class Component extends DCLogic {
 
   componentWillUnmount() {
     clearTimeout(this.__introTimer);
+  }
+
+  startDemo() {
+    this.setState({ me: { name: '시연 회원', realName: '', area: '서울', email: 'demo@mood.cocktail', carrier: '', passOk: true, phone: '', photo: '', verified: 'ok', host: 'ok', demo: true, points: 8000, receipts: [], coupons: [], history: [{ id: 'hdemo', label: 'MOOD DUO 구매 적립 (시연용)', amt: '+8,000P', color: '#a8e6d2' }] }, joinedIds: [], myMeetups: [], view: 'table', entered: true });
+    this.notify('시연 모드예요. 모임에 참여하거나 직접 열어 보세요');
   }
 
   go(v) {
