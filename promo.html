@@ -191,5 +191,6 @@
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   Promise.race([ready, new Promise(r => setTimeout(r, 1500))]).then(play);
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
