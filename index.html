@@ -2298,6 +2298,8 @@ label.btn:has(+ input.sr-only:focus-visible) { outline: 2px solid var(--color-ac
 .reel { display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; min-width: 0; }
 .shorts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 20px; }
 .short { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.short-go { align-self: flex-start; margin-top: 4px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--color-accent); background: transparent; color: var(--color-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.short-go:hover { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
 .short video { width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; background: var(--color-neutral-900); border: 1px solid var(--color-divider); display: block; object-fit: cover; }
 .short b { font-size: 15px; }
 .short span { font-size: 13px; line-height: 20px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
@@ -2839,14 +2841,17 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
           <div class="short">
             <video src="shorts/short1.mp4" poster="shorts/short1-poster.jpg" controls="controls" loop="loop" playsInline="playsInline" preload="none" aria-label="칵테일 소개 숏츠 영상"></video>
             <b>칵테일 소개</b><span>오늘 기분엔 어떤 칵테일? 무드별 칵테일을 만나 보세요.</span>
+            <button type="button" class="short-go" onClick="{{ goShortMood }}">무드 23가지 보러 가기 →</button>
           </div>
           <div class="short">
             <video src="shorts/short2.mp4" poster="shorts/short2-poster.jpg" controls="controls" loop="loop" playsInline="playsInline" preload="none" aria-label="만드는 법 숏츠 영상"></video>
             <b>만드는 법</b><span>CHEERS 축하 칵테일, 레시피 카드대로 3단계면 끝.</span>
+            <button type="button" class="short-go" onClick="{{ goShortCheers }}">CHEERS 레시피 보기 →</button>
           </div>
           <div class="short">
             <video src="shorts/short3.mp4" poster="shorts/short3-poster.jpg" controls="controls" loop="loop" playsInline="playsInline" preload="none" aria-label="MOOD TABLE 숏츠 영상"></video>
             <b>MOOD TABLE</b><span>같은 기분인 사람들과 한 테이블에서 함께 한 잔.</span>
+            <button type="button" class="short-go" onClick="{{ goTable }}">MOOD TABLE 둘러보기 →</button>
           </div>
         </div>
       </div>
@@ -4151,7 +4156,7 @@ class Component extends DCLogic {
       ...this.chatVals(),
       showIntro: (this.props.intro ?? true) && !this.state.entered,
       enter: () => { this.setState({ entered: true }); try { window.scrollTo({ top: 0 }); } catch (e) {} },
-      vHome: this.state.view === 'home', vBrand: this.state.view === 'brand', vMood: this.state.view === 'mood', vKit: this.state.view === 'kit', vFaq: this.state.view === 'faq', vTable: this.state.view === 'table', curTable: this.state.view === 'table' ? 'page' : 'false', goTable: () => this.go('table'),
+      vHome: this.state.view === 'home', vBrand: this.state.view === 'brand', vMood: this.state.view === 'mood', vKit: this.state.view === 'kit', vFaq: this.state.view === 'faq', vTable: this.state.view === 'table', curTable: this.state.view === 'table' ? 'page' : 'false', goTable: () => this.go('table'), goShortMood: () => this.go('mood'), goShortCheers: () => { this.go('mood'); this.setState({ detail: 'cheers' }); },
       vReels: this.state.view === 'reels', curReels: this.state.view === 'reels' ? 'page' : 'false', goReels: () => this.go('reels'),
       ...this.reelsVals(),
       curBrand: this.state.view === 'brand' ? 'page' : 'false', curMood: this.state.view === 'mood' ? 'page' : 'false', curKit: this.state.view === 'kit' ? 'page' : 'false', curFaq: this.state.view === 'faq' ? 'page' : 'false',
