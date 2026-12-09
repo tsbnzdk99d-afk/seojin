@@ -2298,6 +2298,9 @@ label.btn:has(+ input.sr-only:focus-visible) { outline: 2px solid var(--color-ac
 .reel { display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; min-width: 0; }
 .shorts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 20px; }
 .short { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  .ai-note { position: absolute; right: 8px; bottom: 6px; z-index: 2; font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: 4px; background: rgba(0,0,0,.35); color: rgba(255,255,255,.6); pointer-events: none; }
+  .hero-slider .ai-note { top: 14px; left: 12px; right: auto; bottom: auto; }
   .hero-slider .hs-stage { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; padding: 0; border: 0; border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; background: var(--color-neutral-900); box-shadow: var(--shadow-lg); }
   .hero-slider .hs-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s ease; }
   .hero-slider .hs-count { position: absolute; top: 12px; right: 12px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; letter-spacing: .06em; }
@@ -2546,6 +2549,7 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
             <img src="{{ h.img }}" alt="{{ h.alt }}" class="hs-img" style="opacity: {{ h.op }};" loading="lazy">
           </sc-for>
           <span class="hs-count">{{ heroCur.no }} / 23</span>
+          <span class="ai-note">AI 생성 이미지 · ChatGPT</span>
           <span class="hs-buy">눌러서 보고 구매하기</span>
         </button>
         <figcaption class="hs-cap">
@@ -3043,7 +3047,7 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
           <a href="#founder">Founder 황서진</a>
         </div>
       </div>
-      <p style="margin: 0;">MOOD COCKTAIL · 문의 yellowsj1214@gmail.com · 키트 구매와 배송은 네이버 스마트스토어에서 진행돼요.</p>
+      <p style="margin: 0;">MOOD COCKTAIL · 문의 yellowsj1214@gmail.com · 키트 구매와 배송은 네이버 스마트스토어에서 진행돼요. · 칵테일 이미지: AI 생성 (ChatGPT)</p>
       <p style="margin: 0;">지나친 음주는 건강에 해롭습니다.</p>
       <span>© 2026 MOOD COCKTAIL</span>
     </footer>
@@ -3056,6 +3060,7 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
         <div class="dt-photo" style="background: radial-gradient(220px 160px at 50% 62%, color-mix(in srgb, {{ dt.color }} 75%, transparent), transparent 72%), var(--color-neutral-900);">
           <sc-if value="{{ dt.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ dt.img }}" alt="{{ dt.alt }}"></sc-if>
           <span class="ccard-feel" style="position: absolute; top: 14px; left: 14px;">{{ dt.ko }}</span>
+          <span class="ai-note">AI 생성 이미지 · ChatGPT</span>
         </div>
         <div class="dt-body">
           <div style="display: flex; justify-content: flex-end; margin-bottom: -8px;">
