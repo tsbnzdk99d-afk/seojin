@@ -2289,6 +2289,28 @@ label.btn:has(+ input.sr-only:focus-visible) { outline: 2px solid var(--color-ac
 .peek-name span, .peek-like { font-size: 13px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
 .peek-intro { font-size: 14px; }
 .peek-note { margin: 0; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); }
+.rv-form { padding: 18px 20px; gap: 12px; border: 1px solid var(--color-divider); }
+.rv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.rv-stars { display: flex; align-items: center; gap: 4px; }
+.rv-stars-l { font-size: 13px; color: color-mix(in srgb, var(--color-text) 70%, transparent); margin-right: 6px; }
+.rv-star { background: none; border: 0; padding: 2px; font-size: 24px; line-height: 1; cursor: pointer; color: color-mix(in srgb, var(--color-text) 25%, transparent); }
+.rv-star[aria-pressed="true"] { color: #f2c94c; }
+.rv-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rv-note { font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); flex: 1 1 220px; }
+.rv-empty { margin: 0; font-size: 14px; color: color-mix(in srgb, var(--color-text) 60%, transparent); }
+.rv-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.rv-card { padding: 18px 20px; gap: 8px; border: 1px solid var(--color-divider); }
+.rv-card p, .qa-item p { margin: 0; font-size: 15px; line-height: 24px; overflow-wrap: anywhere; }
+.rv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rv-mood { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; letter-spacing: 0.06em; }
+.rv-mood .rv-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.rv-score { color: #f2c94c; letter-spacing: 2px; font-size: 14px; }
+.rv-by { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent); }
+.rv-del { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--color-accent-300, #b7a3ea); cursor: pointer; text-decoration: underline; }
+.qa-box { margin-top: 28px; padding: clamp(20px, 4vw, 28px); gap: 14px; border: 1px solid var(--color-accent-700); }
+.qa-list { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; border-top: 1px solid var(--color-divider); }
+.qa-item { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+.qa-wait { font-size: 12px; color: #f0c98a; }
 .mt-cap-row { display: flex; justify-content: space-between; font-size: 13px; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
 .mt-cap-row b { color: var(--color-text); font-feature-settings: 'tnum' 1; }
 .mt-bar { height: 6px; border-radius: 999px; background: var(--color-neutral-800, #2c2e3a); overflow: hidden; }
@@ -2898,20 +2920,38 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
         </div>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: 18px;">
+      <div id="reviews" style="display: flex; flex-direction: column; gap: 18px;">
         <div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--color-divider);">
-          <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-300);">Best Reviews</span>
-          <h3 style="font-size: clamp(22px, 2.6vw, 28px); margin: 0;">이번 주 베스트 리뷰</h3>
+          <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-300);">Reviews</span>
+          <h3 style="font-size: clamp(22px, 2.6vw, 28px); margin: 0;">리뷰</h3>
+          <p style="margin: 0; font-size: 14px; color: color-mix(in srgb, var(--color-text) 65%, transparent);">키트와 MOOD TABLE을 써 본 이야기를 남겨 주세요.</p>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px;">
-          <sc-for list="{{ bestReviews }}" as="rv" hint-placeholder-count="3">
-            <div class="card" style="padding: 20px 22px; gap: 12px; border: 1px solid var(--color-divider); border-left: 3px solid {{ rv.color }};">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                <span style="display: flex; align-items: center; gap: 6px; font-family: 'Inter', 'Pretendard', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.06em;"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ rv.color }};"></span>{{ rv.moodLabel }} · {{ rv.where }}</span>
-                <sc-if value="{{ rv.sample }}" hint-placeholder-val="{{ true }}"><span class="tag tag-neutral">예시</span></sc-if>
-              </div>
-              <p style="margin: 0; font-size: 15px; line-height: 25px;">{{ rv.text }}</p>
-              <span style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent);">{{ rv.handle }}</span>
+        <div class="rv-form card">
+          <div class="rv-row">
+            <div class="field"><label for="rv-kind">종류</label>
+              <select id="rv-kind" class="input" value="{{ rvf.kind }}" onChange="{{ setRvKind }}"><option value="kit">키트 후기</option><option value="table">MOOD TABLE 후기</option></select></div>
+            <div class="field"><label for="rv-mood">무드</label>
+              <select id="rv-mood" class="input" value="{{ rvf.mood }}" onChange="{{ setRvMood }}">
+                <sc-for list="{{ moodOptions }}" as="o" hint-placeholder-count="23"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
+              </select></div>
+            <div class="field"><label for="rv-nick">닉네임</label><input id="rv-nick" class="input" type="text" maxlength="10" placeholder="2~10자" value="{{ rvf.nick }}" onInput="{{ setRvNick }}"></div>
+          </div>
+          <div class="rv-stars" role="radiogroup" aria-label="별점">
+            <span class="rv-stars-l">별점</span>
+            <sc-for list="{{ rvStarBtns }}" as="st" hint-placeholder-count="5"><button type="button" class="rv-star" aria-pressed="{{ st.on }}" aria-label="{{ st.label }}" onClick="{{ st.pick }}">★</button></sc-for>
+          </div>
+          <div class="field"><label for="rv-text">리뷰</label><textarea id="rv-text" class="input" rows="3" maxlength="300" placeholder="어떤 기분일 때 마셨는지, 맛은 어땠는지 적어 주세요 (10자 이상)" value="{{ rvf.text }}" onInput="{{ setRvText }}"></textarea></div>
+          <sc-if value="{{ rvErr }}" hint-placeholder-val="{{ false }}"><span class="field-err" style="font-size: 13px; color: #f2a0b4;">{{ rvErrText }}</span></sc-if>
+          <div class="rv-foot"><span class="rv-note">서버 연결 전이라 리뷰는 이 기기에만 저장돼요.</span><button type="button" class="btn btn-primary" onClick="{{ submitReview }}">리뷰 남기기</button></div>
+        </div>
+        <sc-if value="{{ noReviews }}" hint-placeholder-val="{{ false }}"><p class="rv-empty">아직 리뷰가 없어요. 첫 리뷰를 남겨 주세요.</p></sc-if>
+        <div class="rv-list">
+          <sc-for list="{{ reviewsView }}" as="rv" hint-placeholder-count="2">
+            <div class="card rv-card" style="border-left: 3px solid {{ rv.color }};">
+              <div class="rv-top"><span class="rv-mood"><span class="rv-dot" style="background: {{ rv.color }};"></span>{{ rv.moodLabel }}</span><span class="tag tag-neutral">{{ rv.kindLabel }}</span></div>
+              <span class="rv-score" aria-label="{{ rv.starsLabel }}">{{ rv.stars }}</span>
+              <p>{{ rv.text }}</p>
+              <div class="rv-by"><span>{{ rv.nick }} · {{ rv.date }}</span><button type="button" class="rv-del" onClick="{{ rv.remove }}">삭제</button></div>
             </div>
           </sc-for>
         </div>
@@ -2951,6 +2991,33 @@ details.faq p { margin: 0 0 20px; font-size: 15px; line-height: 26px; max-width:
         <details class="faq"><summary>칵테일을 처음 만들어 봐도 괜찮을까요?</summary><p>네. 키트마다 순서대로 따라 하면 되는 레시피 카드가 들어 있어요. 따로 도구가 없어도 집에 있는 잔과 얼음으로 만들 수 있어요.</p></details>
         <details class="faq"><summary>MOOD TABLE은 어떻게 참여하나요?</summary><p>MOOD TABLE 화면에서 지역과 무드로 모임을 찾고 참여 신청을 하면 돼요. 원하는 모임이 없으면 직접 모임을 열 수도 있어요.</p></details>
         <details class="faq"><summary>남은 술은 어떻게 보관하나요?</summary><p>막걸리와 약주는 냉장 보관하고 개봉 후에는 빨리 드세요. 증류주는 뚜껑을 닫아 서늘한 곳에 두면 돼요.</p></details>
+      </div>
+      <div id="ask" class="card qa-box">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-300);">Q&amp;A</span>
+          <h3 style="font-size: 22px; margin: 0;">직접 질문하기</h3>
+          <p style="margin: 0; font-size: 14px; color: color-mix(in srgb, var(--color-text) 70%, transparent);">찾는 답이 없으면 질문을 남겨 주세요.</p>
+        </div>
+        <div class="rv-row">
+          <div class="field"><label for="qa-cat">분류</label>
+            <select id="qa-cat" class="input" value="{{ qaf.cat }}" onChange="{{ setQaCat }}"><option value="키트·구매">키트·구매</option><option value="MOOD TABLE">MOOD TABLE</option><option value="배송">배송</option><option value="기타">기타</option></select></div>
+          <div class="field"><label for="qa-nick">닉네임</label><input id="qa-nick" class="input" type="text" maxlength="10" placeholder="2~10자" value="{{ qaf.nick }}" onInput="{{ setQaNick }}"></div>
+        </div>
+        <div class="field"><label for="qa-text">질문</label><textarea id="qa-text" class="input" rows="3" maxlength="500" placeholder="궁금한 점을 적어 주세요 (5자 이상)" value="{{ qaf.text }}" onInput="{{ setQaText }}"></textarea></div>
+        <sc-if value="{{ qaErr }}" hint-placeholder-val="{{ false }}"><span class="field-err" style="font-size: 13px; color: #f2a0b4;">{{ qaErrText }}</span></sc-if>
+        <div class="rv-foot"><span class="rv-note">서버 연결 전이라 질문은 이 기기에만 저장돼요. 답변을 받으려면 '이메일로 보내기'를 눌러 주세요.</span><button type="button" class="btn btn-primary" onClick="{{ submitQa }}">질문 남기기</button></div>
+        <sc-if value="{{ hasQas }}" hint-placeholder-val="{{ false }}">
+          <div class="qa-list">
+            <span class="rv-stars-l">내가 남긴 질문</span>
+            <sc-for list="{{ qasView }}" as="q" hint-placeholder-count="1">
+              <div class="qa-item">
+                <div class="rv-top"><span class="tag tag-neutral">{{ q.cat }}</span><span class="qa-wait">답변 기다리는 중</span></div>
+                <p>Q. {{ q.text }}</p>
+                <div class="rv-by"><span>{{ q.nick }} · {{ q.date }}</span><span style="display: flex; gap: 12px;"><a class="rv-del" href="{{ q.mail }}">이메일로 보내기</a><button type="button" class="rv-del" onClick="{{ q.remove }}">삭제</button></span></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
     </section>
     </div></sc-if>
@@ -3703,7 +3770,7 @@ const MEETUPS = [
 ];
 
 class Component extends DCLogic {
-  state = { sel: 'love', picks: { single: ['love'], duo: [] }, cart: [], cartOpen: false, ordered: false, adult: false, subscribed: false, step: 'cart', form: { name: '', phone: '', addr: '', dep: '' }, orderNo: '', orderTotal: 0, orderDep: '', copied: false, ageOk: false, gateDenied: false, entered: false, me: null, authOpen: false, authStep: 1, af: { name: '', phone: '', email: '', area: '서울', photo: '', agreePrivacy: false, agreeSafety: false, realName: '', birth: '', ssn1: '', carrier: 'SKT', photos: [], selfie: '', poseIdx: 0, likes: [], intro: '', agreeTos: false, agreeMkt: false, tried: false, passSent: false, passCode: '', passOk: false, passTried: false, codeErr: '' }, af1Tried: false, applyOpen: false, orderNoInput: '', receiptUrl: '', accountOpen: false, notice: '', view: 'home', grp: 'all', maker: 'all', kitf: 'all', detail: null, rkit: 'single', couponAmt: 1000, rsLink: '', rsMood: 'love', rsAgree: false, rsTried: false, chatOpen: false, chatMsgs: [], chatInput: '', chatWho: '', chatBusy: false, chatSeen: false, tArea: 'all', tGrp: 'all', joinedIds: [], myMeetups: [], hostOpen: false, hf: { mood: 'love', title: '', area: '서울', cap: '6', place: '', date: '', intro: '', who: 'all' }, peek: null };
+  state = { sel: 'love', picks: { single: ['love'], duo: [] }, cart: [], cartOpen: false, ordered: false, adult: false, subscribed: false, step: 'cart', form: { name: '', phone: '', addr: '', dep: '' }, orderNo: '', orderTotal: 0, orderDep: '', copied: false, ageOk: false, gateDenied: false, entered: false, me: null, authOpen: false, authStep: 1, af: { name: '', phone: '', email: '', area: '서울', photo: '', agreePrivacy: false, agreeSafety: false, realName: '', birth: '', ssn1: '', carrier: 'SKT', photos: [], selfie: '', poseIdx: 0, likes: [], intro: '', agreeTos: false, agreeMkt: false, tried: false, passSent: false, passCode: '', passOk: false, passTried: false, codeErr: '' }, af1Tried: false, applyOpen: false, orderNoInput: '', receiptUrl: '', accountOpen: false, notice: '', view: 'home', grp: 'all', maker: 'all', kitf: 'all', detail: null, rkit: 'single', couponAmt: 1000, rsLink: '', rsMood: 'love', rsAgree: false, rsTried: false, chatOpen: false, chatMsgs: [], chatInput: '', chatWho: '', chatBusy: false, chatSeen: false, tArea: 'all', tGrp: 'all', joinedIds: [], myMeetups: [], hostOpen: false, hf: { mood: 'love', title: '', area: '서울', cap: '6', place: '', date: '', intro: '', who: 'all' }, peek: null, reviews: [], rvf: { kind: 'kit', mood: 'love', nick: '', text: '', stars: 5 }, rvTried: false, qas: [], qaf: { cat: '키트·구매', nick: '', text: '' }, qaTried: false };
 
   notify(msg) {
     clearTimeout(this._nt);
@@ -3716,6 +3783,45 @@ class Component extends DCLogic {
     if (!me) { this.setState({ authOpen: true, authStep: 1 }); this.notify('회원가입을 하면 참여할 수 있어요'); return; }
     if (me.verified !== 'ok') { this.setState({ accountOpen: true }); this.notify('가입 심사가 끝나면 참여할 수 있어요'); return; }
     fn();
+  }
+
+  saveLocal(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  talkVals() {
+    const { reviews, rvf, rvTried, qas, qaf, qaTried } = this.state;
+    const today = () => { const d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); };
+    const nickOk = n => { n = n.trim(); return n.length >= 2 && n.length <= 10 && !/[0-9]{6,}|@|https?:|www\./i.test(n.replace(/[\s-]/g, '')); };
+    const rvErrText = !nickOk(rvf.nick) ? '닉네임은 2~10자로 적어 주세요. 전화번호·이메일·링크는 넣을 수 없어요.' : rvf.text.trim().length < 10 ? '리뷰를 10자 이상 적어 주세요.' : '';
+    const qaErrText = !nickOk(qaf.nick) ? '닉네임은 2~10자로 적어 주세요. 전화번호·이메일·링크는 넣을 수 없어요.' : qaf.text.trim().length < 5 ? '질문을 5자 이상 적어 주세요.' : '';
+    const setF = (f, k) => e => { const v = e.target.value; this.setState(s => ({ [f]: { ...s[f], [k]: v } })); };
+    return {
+      rvf, qaf,
+      setRvKind: setF('rvf', 'kind'), setRvMood: setF('rvf', 'mood'), setRvNick: setF('rvf', 'nick'), setRvText: setF('rvf', 'text'),
+      rvStarBtns: [1, 2, 3, 4, 5].map(n => ({ on: n <= rvf.stars ? 'true' : 'false', label: '별 ' + n + '개', pick: () => this.setState(s => ({ rvf: { ...s.rvf, stars: n } })) })),
+      rvErr: rvTried && !!rvErrText, rvErrText,
+      submitReview: () => {
+        if (rvErrText) { this.setState({ rvTried: true }); return; }
+        const list = [{ id: 'r' + Date.now(), kind: rvf.kind, mood: rvf.mood, nick: rvf.nick.trim(), text: rvf.text.trim(), stars: rvf.stars, date: today() }].concat(reviews);
+        this.saveLocal('mc-reviews', list);
+        this.setState(s => ({ reviews: list, rvTried: false, rvf: { ...s.rvf, text: '', stars: 5 } }));
+        this.notify('리뷰를 남겼어요. 고마워요!');
+      },
+      noReviews: reviews.length === 0,
+      reviewsView: reviews.map(r => { const m = byId(r.mood) || MOODS[0]; return { ...r, color: m.color, moodLabel: m.name + ' · ' + m.ko, kindLabel: r.kind === 'table' ? 'MOOD TABLE 후기' : '키트 후기', stars: '★★★★★'.slice(0, r.stars) + '☆☆☆☆☆'.slice(0, 5 - r.stars), starsLabel: '별점 ' + r.stars + '점',
+        remove: () => { const list = this.state.reviews.filter(x => x.id !== r.id); this.saveLocal('mc-reviews', list); this.setState({ reviews: list }); } }; }),
+      setQaCat: setF('qaf', 'cat'), setQaNick: setF('qaf', 'nick'), setQaText: setF('qaf', 'text'),
+      qaErr: qaTried && !!qaErrText, qaErrText,
+      submitQa: () => {
+        if (qaErrText) { this.setState({ qaTried: true }); return; }
+        const list = [{ id: 'q' + Date.now(), cat: qaf.cat, nick: qaf.nick.trim(), text: qaf.text.trim(), date: today() }].concat(qas);
+        this.saveLocal('mc-qas', list);
+        this.setState(s => ({ qas: list, qaTried: false, qaf: { ...s.qaf, text: '' } }));
+        this.notify('질문을 남겼어요. 답변을 받으려면 이메일로도 보내 주세요');
+      },
+      hasQas: qas.length > 0,
+      qasView: qas.map(q => ({ ...q, mail: 'mailto:yellowsj1214@gmail.com?subject=' + encodeURIComponent('[MOOD COCKTAIL 문의] ' + q.cat) + '&body=' + encodeURIComponent(q.text + '\n\n- ' + q.nick),
+        remove: () => { const list = this.state.qas.filter(x => x.id !== q.id); this.saveLocal('mc-qas', list); this.setState({ qas: list }); } }))
+    };
   }
 
   reelsVals() {
@@ -4179,6 +4285,7 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    try { const r = JSON.parse(localStorage.getItem('mc-reviews') || '[]'), q = JSON.parse(localStorage.getItem('mc-qas') || '[]'); this.setState({ reviews: Array.isArray(r) ? r : [], qas: Array.isArray(q) ? q : [] }); } catch (e) {}
     // 주소 끝에 ?demo 를 붙이면 MOOD TABLE 시연 모드로 바로 열려요
     try { if (/[?&]demo\b/.test(location.search)) this.startDemo(); } catch (e) {}
     // 들어가기 화면은 1.5초 뒤 자동으로 넘어가요 (눌러도 바로 들어가요)
@@ -4299,6 +4406,7 @@ class Component extends DCLogic {
       vHome: this.state.view === 'home', vBrand: this.state.view === 'brand', vMood: this.state.view === 'mood', vKit: this.state.view === 'kit', vFaq: this.state.view === 'faq', vTable: this.state.view === 'table', curTable: this.state.view === 'table' ? 'page' : 'false', goTable: () => this.go('table'), goShortMood: () => this.go('mood'), goShortCheers: () => { this.go('mood'); this.setState({ detail: 'cheers' }); },
       vReels: this.state.view === 'reels', curReels: this.state.view === 'reels' ? 'page' : 'false', goReels: () => this.go('reels'),
       ...this.reelsVals(),
+      ...this.talkVals(),
       curBrand: this.state.view === 'brand' ? 'page' : 'false', curMood: this.state.view === 'mood' ? 'page' : 'false', curKit: this.state.view === 'kit' ? 'page' : 'false', curFaq: this.state.view === 'faq' ? 'page' : 'false',
       goHome: () => this.go('home'), goBrand: () => this.go('brand'), goMood: () => this.go('mood'), goKit: () => this.go('kit'), goFaq: () => this.go('faq'),
       gateDenied: this.state.gateDenied,
